@@ -24,8 +24,15 @@ const STAT_KEYS = {
   'special-attack': 'spa', 'special-defense': 'spd', speed: 'spe',
 };
 
+// PokéAPI 後來改名的形態：key 維持舊名（成績碼的題庫排序不變），抓取改用新名。
+// meowstic-mega → meowstic-male-mega（與 female-mega 同六圍；Serebii 只列一列）。
+// floette → floette-eternal：《冠軍》的花葉蒂只有 Z-A 的永恆之花形態（Serebii 頁：Stats - Eternal Floette，
+// 總和 551、速度 92；Mega Floette 的原型）。PokéAPI 的預設 floette 是普通形態（總和 371、速度 52），
+// 用它會讓速度題與立繪都錯（2026-10 由 verify-champions-roster.mjs 的種族值對帳抓到）。
+const API_NAME = { 'meowstic-mega': 'meowstic-male-mega', floette: 'floette-eternal' };
+
 async function fetchEntry(name) {
-  const p = await getJson(`${API}/pokemon/${name}`);
+  const p = await getJson(`${API}/pokemon/${API_NAME[name] || name}`);
   // 完整種族值：種族值幾乎不會調整，存成本地靜態資料（可離線分析、解鎖 BST 模式）。
   const stats = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
   for (const s of p.stats) {

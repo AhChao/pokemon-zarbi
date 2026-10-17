@@ -6,7 +6,8 @@
 //   2. 每個 slug 丟 PokéAPI /pokemon-species 驗證；varieties 的 is_default 自動處理
 //      像 pyroar→pyroar-male 這種陷阱，含 'mega' 的 variety 自動納入（PokéAPI 已收錄
 //      《冠軍》新 Mega）。404 的 slug 會列出供人工覆核，不會靜默吞掉。
-//   3. M-B = 全部；M-A = M-B 減掉已知的 M-B 新增（見 MB_ADDED）。
+//   3. M-C = 全部；M-B = M-C 減掉 M-C 新增（MC_ADDED）；M-A = M-B 減掉 M-B 新增（MB_ADDED）。
+//   4. 跑完務必接 `node scripts/verify-champions-roster.mjs`：用 Serebii 各 Regulation 頁與種族值頁交叉驗證。
 //
 // 用法：node scripts/fetch-champions-roster.mjs  然後  npm run build:dex
 import { readFile, writeFile } from 'node:fs/promises';
@@ -19,23 +20,38 @@ const API = 'https://pokeapi.co/api/v2';
 const INDEX = 'https://www.serebii.net/pokedex-champions/';
 const CONCURRENCY = 8;
 
-// Legends Z-A 專屬的 Mega Z 形態：PokéAPI 有 variety、Serebii champions 頁也會渲染 /legendsz-a/ 立繪，
-// 但《冠軍》賽制未開放（2026-06 查證：Bulbapedia Champions 名單無任何 Z 形態；Game8 M-B 明文排除
-// Lucario Z / Garchomp Z；Absol Z 尚未實裝）。PokéAPI varieties 與 Serebii 圖鑑頁對「Champions 可用性」
-// 皆非可信來源，故在此硬擋，避免重跑時被無條件納回。
-const CHAMPIONS_BANNED = new Set([
-  'absol-mega-z', 'garchomp-mega-z', 'lucario-mega-z',
-]);
+// 《冠軍》賽制明文不開放、卻會被 PokéAPI varieties / Serebii 圖鑑頁渲染出來的形態（見 pokemon-data-fetch skill 鐵則 5）。
+// 目前為空：Mega Z（Absol／Garchomp／Lucario）曾因未實裝而硬擋，Regulation M-C（2026-09-09）起開放，
+// 已移到 MC_ADDED。日後再遇到「形態存在但賽制未開放」的才加回這裡。
+const CHAMPIONS_BANNED = new Set([]);
 
-// M-B 相對 M-A 的新增（Serebii「Newly Useable」+ v1.1.0 新 Mega）。M-A = 全部減這些。
+// 逐版本的新增（Serebii「Regulation M-x → Newly Useable Pokémon」，以 form 名記）。M-C = 全部、往前逐版減。
+// 多列同種族的（Persian ×2、Toxtricity ×2、Indeedee ×2）是各自獨立的名單項目 → 非預設形態列在 EXTRA_FORMS。
+const MC_ADDED = new Set([
+  'wigglytuff', 'persian', 'persian-alola', 'farfetchd', 'mr-mime', 'swalot', 'salamence', 'salamence-mega',
+  'absol-mega-z', 'garchomp-mega-z', 'lucario-mega-z', 'gogoat', 'golisopod', 'golisopod-mega', 'rillaboom',
+  'cinderace', 'inteleon', 'thievul', 'toxtricity-amped', 'toxtricity-low-key', 'grapploct', 'perrserker',
+  'sirfetchd', 'pincurchin', 'indeedee-male', 'indeedee-female', 'pawmot', 'arboliva', 'squawkabilly-green-plumage',
+  'mabosstiff', 'baxcalibur', 'baxcalibur-mega',
+]);
+// 預設形態以外、Serebii 另列一列的形態（不會被 is_default / -mega 展開抓到）。
+const EXTRA_FORMS = ['toxtricity-low-key', 'indeedee-female'];
+
+// M-B 相對 M-A 的新增（Serebii「Newly Useable」+ v1.1.0 新 Mega）。M-A = M-B 減這些。
+// 2026-10 交叉驗證補上漏列的 mawile-mega / metagross-mega（Serebii M-A 頁沒有它們，M-B 頁才有）。
 const MB_ADDED = new Set([
   'vileplume', 'qwilfish', 'sceptile', 'blaziken', 'swampert', 'mawile', 'metagross',
   'staraptor', 'musharna', 'scolipede', 'scrafty', 'eelektross', 'pyroar-male', 'malamar',
   'barbaracle', 'dragalge', 'grimmsnarl', 'falinks', 'overqwil', 'houndstone', 'annihilape', 'gholdengo',
   'sceptile-mega', 'blaziken-mega', 'swampert-mega', 'raichu-mega-x', 'raichu-mega-y',
   'staraptor-mega', 'scolipede-mega', 'scrafty-mega', 'eelektross-mega', 'pyroar-mega',
-  'malamar-mega', 'barbaracle-mega', 'dragalge-mega', 'falinks-mega',
+  'malamar-mega', 'barbaracle-mega', 'dragalge-mega', 'falinks-mega', 'mawile-mega', 'metagross-mega',
 ]);
+
+// PokéAPI 後來把部分形態改名：保留舊 key（不動既有成績碼的題庫排序），內容改抓新名。
+// 這裡只做「roster 端」的歸一；build-pokedex.mjs 有對應的「抓取端」別名。
+const FORM_ALIAS = { 'meowstic-male-mega': 'meowstic-mega' };
+const FORM_DROP = new Set(['meowstic-female-mega']); // 與 male-mega 同六圍、Serebii 只列一列
 
 async function getText(url) {
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
@@ -60,15 +76,17 @@ async function pool(items, worker, limit) {
 async function main() {
   console.log('crawling Serebii Champions pokédex index…');
   const html = await getText(INDEX);
-  const slugs = [...new Set([...html.matchAll(/\/pokedex-champions\/([a-z0-9-]+)\//g)].map((m) => m[1]))]
+  // 注意字元集要含 . 和 '：Serebii 的網址是 mr.mime、mr.rime、farfetch'd、sirfetch'd，漏掉會讓這幾隻被靜默丟棄。
+  const slugs = [...new Set([...html.matchAll(/\/pokedex-champions\/([a-z0-9.'-]+)\//g)].map((m) => m[1]))]
     .filter((s) => s !== 'stat');
+  const apiSlug = (s) => s.replace(/'/g, '').replace(/\./g, '-'); // mr.mime→mr-mime、farfetch'd→farfetchd
   console.log(`found ${slugs.length} species slugs`);
 
   const notFound = [];
   const perSpecies = await pool(slugs, async (slug) => {
     let species;
     try {
-      species = await getJson(`${API}/pokemon-species/${slug}`);
+      species = await getJson(`${API}/pokemon-species/${apiSlug(slug)}`);
     } catch {
       notFound.push(slug);
       return [];
@@ -76,13 +94,15 @@ async function main() {
     const forms = [];
     for (const v of species.varieties) {
       const name = v.pokemon.name;
-      if ((v.is_default || name.includes('-mega')) && !CHAMPIONS_BANNED.has(name)) forms.push(name);
+      if (FORM_DROP.has(name)) continue;
+      if ((v.is_default || name.includes('-mega')) && !CHAMPIONS_BANNED.has(name)) forms.push(FORM_ALIAS[name] || name);
     }
     return forms;
   }, CONCURRENCY);
 
-  const all = [...new Set(perSpecies.flat())].sort();
-  const ma = all.filter((n) => !MB_ADDED.has(n));
+  const all = [...new Set([...perSpecies.flat(), ...EXTRA_FORMS])].sort(); // M-C（現行全名單）
+  const mb = all.filter((n) => !MC_ADDED.has(n));
+  const ma = mb.filter((n) => !MB_ADDED.has(n));
 
   // 地區形態（-alola/-galar/-hisui/-paldea）是 Serebii species 頁的 form toggle，PokéAPI varieties
   // 的 is_default 不含、也非 mega，故上面展開抓不到 → 由 seasons.json 既有名單「人工維護」並在此保留，
@@ -91,12 +111,18 @@ async function main() {
   const seasons = JSON.parse(await readFile(join(ROOT, 'src/data/seasons.json'), 'utf8'));
   const keepRegional = (computed, existing) =>
     [...new Set([...computed, ...existing.filter((m) => REGIONAL.test(m))])].sort();
-  seasons.seasons['m-a'].members = keepRegional(ma, seasons.seasons['m-a'].members);
-  seasons.seasons['m-b'].members = keepRegional(all, seasons.seasons['m-b'].members);
+  // 地區形態：M-C 在 M-B 既有的人工清單上加 persian-alola（Serebii Persian 頁有「Stats - Alolan Persian」區塊，2026-10 驗證）。
+  const prevB = seasons.seasons['m-b'].members;
+  const mcRegional = [...new Set([...prevB.filter((m) => REGIONAL.test(m)), 'persian-alola'])];
+  const mbRegional = prevB.filter((m) => REGIONAL.test(m) && !MC_ADDED.has(m));
+  seasons.seasons['m-a'].members = keepRegional(ma, seasons.seasons['m-a'].members.filter((m) => !MC_ADDED.has(m)));
+  seasons.seasons['m-b'].members = keepRegional(mb, mbRegional);
+  seasons.seasons['m-c'] = { label: '賽制 M-C', members: keepRegional(all, mcRegional) };
   await writeFile(join(ROOT, 'src/data/seasons.json'), JSON.stringify(seasons, null, 2) + '\n');
 
   console.log(`M-A members: ${ma.length}`);
-  console.log(`M-B members: ${all.length}`);
+  console.log(`M-B members: ${mb.length}`);
+  console.log(`M-C members: ${seasons.seasons['m-c'].members.length}`);
   if (notFound.length) {
     console.warn(`\n${notFound.length} slugs not on PokéAPI (人工覆核，必要時放 manual):\n` + notFound.join(', '));
   }

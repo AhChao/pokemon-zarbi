@@ -14,6 +14,16 @@ const BREED = {
   'aqua-breed': { zh: '流水種', en: 'Aqua Breed' },
 };
 
+// 同一種族在名單裡「各佔一列」的性別／樣子形態（Serebii 冠軍名單的 Indeedee ×2、Toxtricity ×2）：
+// 兩隻中英名會一模一樣，所以補官方形態名當限定詞。字串取自 PokéAPI /pokemon-form 的 form_names
+// （zh-hant「雄性的樣子」「高調的樣子」、en「Male」「Amped Form」），去掉「的樣子」「 Form」後綴。
+const FORM_QUALIFIER = {
+  'indeedee-male': { zh: '雄性', en: 'Male' },
+  'indeedee-female': { zh: '雌性', en: 'Female' },
+  'toxtricity-amped': { zh: '高調', en: 'Amped' },
+  'toxtricity-low-key': { zh: '低調', en: 'Low Key' },
+};
+
 export function megaTag(name) {
   if (!name.includes('-mega')) return null;
   if (name.endsWith('-mega-x')) return 'X';
@@ -38,5 +48,7 @@ export function formName(name, baseZh, enBase) {
       return { zh, en, mega: false };
     }
   }
+  const q = FORM_QUALIFIER[name];
+  if (q) return { zh: `${baseZh}（${q.zh}）`, en: `${enBase} (${q.en})`, mega: false };
   return { zh: baseZh, en: enBase, mega: false };
 }

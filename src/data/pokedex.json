@@ -85,6 +85,28 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10057.png",
     "mega": true
   },
+  "absol-mega-z": {
+    "dex": 10307,
+    "ndex": 359,
+    "speed": 151,
+    "stats": {
+      "hp": 65,
+      "atk": 154,
+      "def": 60,
+      "spa": 75,
+      "spd": 60,
+      "spe": 151
+    },
+    "bst": 565,
+    "nameZh": "超級阿勃梭魯Z",
+    "nameEn": "Mega Absol Z",
+    "types": [
+      "dark",
+      "ghost"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10307.png",
+    "mega": true
+  },
   "aegislash-shield": {
     "dex": 681,
     "ndex": 681,
@@ -429,6 +451,28 @@
       "poison"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/24.png",
+    "mega": false
+  },
+  "arboliva": {
+    "dex": 930,
+    "ndex": 930,
+    "speed": 39,
+    "stats": {
+      "hp": 78,
+      "atk": 69,
+      "def": 90,
+      "spa": 125,
+      "spd": 109,
+      "spe": 39
+    },
+    "bst": 510,
+    "nameZh": "奧利瓦",
+    "nameEn": "Arboliva",
+    "types": [
+      "grass",
+      "normal"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/930.png",
     "mega": false
   },
   "arcanine": {
@@ -820,6 +864,50 @@
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/411.png",
     "mega": false
+  },
+  "baxcalibur": {
+    "dex": 998,
+    "ndex": 998,
+    "speed": 87,
+    "stats": {
+      "hp": 115,
+      "atk": 145,
+      "def": 92,
+      "spa": 75,
+      "spd": 86,
+      "spe": 87
+    },
+    "bst": 600,
+    "nameZh": "戟脊龍",
+    "nameEn": "Baxcalibur",
+    "types": [
+      "dragon",
+      "ice"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/998.png",
+    "mega": false
+  },
+  "baxcalibur-mega": {
+    "dex": 10325,
+    "ndex": 998,
+    "speed": 87,
+    "stats": {
+      "hp": 115,
+      "atk": 175,
+      "def": 117,
+      "spa": 105,
+      "spd": 101,
+      "spe": 87
+    },
+    "bst": 700,
+    "nameZh": "超級戟脊龍",
+    "nameEn": "Mega Baxcalibur",
+    "types": [
+      "dragon",
+      "ice"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10325.png",
+    "mega": true
   },
   "beartic": {
     "dex": 614,
@@ -1276,6 +1364,27 @@
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10306.png",
     "mega": true
+  },
+  "cinderace": {
+    "dex": 815,
+    "ndex": 815,
+    "speed": 119,
+    "stats": {
+      "hp": 80,
+      "atk": 116,
+      "def": 75,
+      "spa": 65,
+      "spd": 75,
+      "spe": 119
+    },
+    "bst": 530,
+    "nameZh": "閃焰王牌",
+    "nameEn": "Cinderace",
+    "types": [
+      "fire"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/815.png",
+    "mega": false
   },
   "clawitzer": {
     "dex": 693,
@@ -2014,6 +2123,28 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10303.png",
     "mega": true
   },
+  "farfetchd": {
+    "dex": 83,
+    "ndex": 83,
+    "speed": 60,
+    "stats": {
+      "hp": 52,
+      "atk": 90,
+      "def": 55,
+      "spa": 58,
+      "spd": 62,
+      "spe": 60
+    },
+    "bst": 377,
+    "nameZh": "大蔥鴨",
+    "nameEn": "Farfetch’d",
+    "types": [
+      "normal",
+      "flying"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/83.png",
+    "mega": false
+  },
   "farigiraf": {
     "dex": 981,
     "ndex": 981,
@@ -2123,24 +2254,24 @@
     "mega": false
   },
   "floette": {
-    "dex": 670,
+    "dex": 10061,
     "ndex": 670,
-    "speed": 52,
+    "speed": 92,
     "stats": {
-      "hp": 54,
-      "atk": 45,
-      "def": 47,
-      "spa": 75,
-      "spd": 98,
-      "spe": 52
+      "hp": 74,
+      "atk": 65,
+      "def": 67,
+      "spa": 125,
+      "spd": 128,
+      "spe": 92
     },
-    "bst": 371,
+    "bst": 551,
     "nameZh": "花葉蒂",
     "nameEn": "Floette",
     "types": [
       "fairy"
     ],
-    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/670.png",
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10061.png",
     "mega": false
   },
   "floette-mega": {
@@ -2379,6 +2510,27 @@
       "ground"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10058.png",
+    "mega": true
+  },
+  "garchomp-mega-z": {
+    "dex": 10309,
+    "ndex": 445,
+    "speed": 151,
+    "stats": {
+      "hp": 108,
+      "atk": 130,
+      "def": 85,
+      "spa": 141,
+      "spd": 85,
+      "spe": 151
+    },
+    "bst": 700,
+    "nameZh": "超級烈咬陸鯊Z",
+    "nameEn": "Mega Garchomp Z",
+    "types": [
+      "dragon"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10309.png",
     "mega": true
   },
   "gardevoir": {
@@ -2641,6 +2793,71 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/472.png",
     "mega": false
   },
+  "gogoat": {
+    "dex": 673,
+    "ndex": 673,
+    "speed": 68,
+    "stats": {
+      "hp": 123,
+      "atk": 100,
+      "def": 62,
+      "spa": 97,
+      "spd": 81,
+      "spe": 68
+    },
+    "bst": 531,
+    "nameZh": "坐騎山羊",
+    "nameEn": "Gogoat",
+    "types": [
+      "grass"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/673.png",
+    "mega": false
+  },
+  "golisopod": {
+    "dex": 768,
+    "ndex": 768,
+    "speed": 40,
+    "stats": {
+      "hp": 75,
+      "atk": 125,
+      "def": 140,
+      "spa": 60,
+      "spd": 90,
+      "spe": 40
+    },
+    "bst": 530,
+    "nameZh": "具甲武者",
+    "nameEn": "Golisopod",
+    "types": [
+      "bug",
+      "water"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/768.png",
+    "mega": false
+  },
+  "golisopod-mega": {
+    "dex": 10316,
+    "ndex": 768,
+    "speed": 40,
+    "stats": {
+      "hp": 75,
+      "atk": 150,
+      "def": 175,
+      "spa": 70,
+      "spd": 120,
+      "spe": 40
+    },
+    "bst": 630,
+    "nameZh": "超級具甲武者",
+    "nameEn": "Mega Golisopod",
+    "types": [
+      "bug",
+      "steel"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10316.png",
+    "mega": true
+  },
   "golurk": {
     "dex": 623,
     "ndex": 623,
@@ -2748,6 +2965,27 @@
       "grass"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/711.png",
+    "mega": false
+  },
+  "grapploct": {
+    "dex": 853,
+    "ndex": 853,
+    "speed": 42,
+    "stats": {
+      "hp": 80,
+      "atk": 118,
+      "def": 90,
+      "spa": 70,
+      "spd": 80,
+      "spe": 42
+    },
+    "bst": 480,
+    "nameZh": "八爪武師",
+    "nameEn": "Grapploct",
+    "types": [
+      "fighting"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/853.png",
     "mega": false
   },
   "greninja": {
@@ -3144,6 +3382,50 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/727.png",
     "mega": false
   },
+  "indeedee-female": {
+    "dex": 10186,
+    "ndex": 876,
+    "speed": 85,
+    "stats": {
+      "hp": 70,
+      "atk": 55,
+      "def": 65,
+      "spa": 95,
+      "spd": 105,
+      "spe": 85
+    },
+    "bst": 475,
+    "nameZh": "愛管侍（雌性）",
+    "nameEn": "Indeedee (Female)",
+    "types": [
+      "psychic",
+      "normal"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10186.png",
+    "mega": false
+  },
+  "indeedee-male": {
+    "dex": 876,
+    "ndex": 876,
+    "speed": 95,
+    "stats": {
+      "hp": 60,
+      "atk": 65,
+      "def": 55,
+      "spa": 105,
+      "spd": 95,
+      "spe": 95
+    },
+    "bst": 475,
+    "nameZh": "愛管侍（雄性）",
+    "nameEn": "Indeedee (Male)",
+    "types": [
+      "psychic",
+      "normal"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/876.png",
+    "mega": false
+  },
   "infernape": {
     "dex": 392,
     "ndex": 392,
@@ -3164,6 +3446,27 @@
       "fighting"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/392.png",
+    "mega": false
+  },
+  "inteleon": {
+    "dex": 818,
+    "ndex": 818,
+    "speed": 120,
+    "stats": {
+      "hp": 70,
+      "atk": 85,
+      "def": 65,
+      "spa": 125,
+      "spd": 65,
+      "spe": 120
+    },
+    "bst": 530,
+    "nameZh": "千面避役",
+    "nameEn": "Inteleon",
+    "types": [
+      "water"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/818.png",
     "mega": false
   },
   "jolteon": {
@@ -3468,6 +3771,28 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10059.png",
     "mega": true
   },
+  "lucario-mega-z": {
+    "dex": 10310,
+    "ndex": 448,
+    "speed": 151,
+    "stats": {
+      "hp": 70,
+      "atk": 100,
+      "def": 70,
+      "spa": 164,
+      "spd": 70,
+      "spe": 151
+    },
+    "bst": 625,
+    "nameZh": "超級路卡利歐Z",
+    "nameEn": "Mega Lucario Z",
+    "types": [
+      "fighting",
+      "steel"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10310.png",
+    "mega": true
+  },
   "luxray": {
     "dex": 405,
     "ndex": 405,
@@ -3508,6 +3833,27 @@
       "rock"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/745.png",
+    "mega": false
+  },
+  "mabosstiff": {
+    "dex": 943,
+    "ndex": 943,
+    "speed": 85,
+    "stats": {
+      "hp": 80,
+      "atk": 120,
+      "def": 90,
+      "spa": 60,
+      "spd": 70,
+      "spe": 85
+    },
+    "bst": 505,
+    "nameZh": "獒教父",
+    "nameEn": "Mabosstiff",
+    "types": [
+      "dark"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/943.png",
     "mega": false
   },
   "machamp": {
@@ -3964,6 +4310,50 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/877.png",
     "mega": false
   },
+  "mr-mime": {
+    "dex": 122,
+    "ndex": 122,
+    "speed": 90,
+    "stats": {
+      "hp": 40,
+      "atk": 45,
+      "def": 65,
+      "spa": 100,
+      "spd": 120,
+      "spe": 90
+    },
+    "bst": 460,
+    "nameZh": "魔牆人偶",
+    "nameEn": "Mr. Mime",
+    "types": [
+      "psychic",
+      "fairy"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/122.png",
+    "mega": false
+  },
+  "mr-rime": {
+    "dex": 866,
+    "ndex": 866,
+    "speed": 70,
+    "stats": {
+      "hp": 80,
+      "atk": 85,
+      "def": 75,
+      "spa": 110,
+      "spd": 100,
+      "spe": 70
+    },
+    "bst": 520,
+    "nameZh": "踏冰人偶",
+    "nameEn": "Mr. Rime",
+    "types": [
+      "ice",
+      "psychic"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/866.png",
+    "mega": false
+  },
   "mudsdale": {
     "dex": 750,
     "ndex": 750,
@@ -4200,6 +4590,28 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/766.png",
     "mega": false
   },
+  "pawmot": {
+    "dex": 923,
+    "ndex": 923,
+    "speed": 105,
+    "stats": {
+      "hp": 70,
+      "atk": 115,
+      "def": 70,
+      "spa": 70,
+      "spd": 60,
+      "spe": 105
+    },
+    "bst": 490,
+    "nameZh": "巴布土撥",
+    "nameEn": "Pawmot",
+    "types": [
+      "electric",
+      "fighting"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/923.png",
+    "mega": false
+  },
   "pelipper": {
     "dex": 279,
     "ndex": 279,
@@ -4220,6 +4632,69 @@
       "flying"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/279.png",
+    "mega": false
+  },
+  "perrserker": {
+    "dex": 863,
+    "ndex": 863,
+    "speed": 50,
+    "stats": {
+      "hp": 70,
+      "atk": 110,
+      "def": 100,
+      "spa": 50,
+      "spd": 60,
+      "spe": 50
+    },
+    "bst": 440,
+    "nameZh": "喵頭目",
+    "nameEn": "Perrserker",
+    "types": [
+      "steel"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/863.png",
+    "mega": false
+  },
+  "persian": {
+    "dex": 53,
+    "ndex": 53,
+    "speed": 115,
+    "stats": {
+      "hp": 65,
+      "atk": 70,
+      "def": 60,
+      "spa": 65,
+      "spd": 65,
+      "spe": 115
+    },
+    "bst": 440,
+    "nameZh": "貓老大",
+    "nameEn": "Persian",
+    "types": [
+      "normal"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/53.png",
+    "mega": false
+  },
+  "persian-alola": {
+    "dex": 10108,
+    "ndex": 53,
+    "speed": 115,
+    "stats": {
+      "hp": 65,
+      "atk": 60,
+      "def": 60,
+      "spa": 75,
+      "spd": 65,
+      "spe": 115
+    },
+    "bst": 440,
+    "nameZh": "阿羅拉貓老大",
+    "nameEn": "Alolan Persian",
+    "types": [
+      "dark"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10108.png",
     "mega": false
   },
   "pidgeot": {
@@ -4285,6 +4760,27 @@
       "electric"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png",
+    "mega": false
+  },
+  "pincurchin": {
+    "dex": 871,
+    "ndex": 871,
+    "speed": 15,
+    "stats": {
+      "hp": 48,
+      "atk": 101,
+      "def": 95,
+      "spa": 91,
+      "spd": 85,
+      "spe": 15
+    },
+    "bst": 435,
+    "nameZh": "啪嚓海膽",
+    "nameEn": "Pincurchin",
+    "types": [
+      "electric"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/871.png",
     "mega": false
   },
   "pinsir": {
@@ -4631,6 +5127,27 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/464.png",
     "mega": false
   },
+  "rillaboom": {
+    "dex": 812,
+    "ndex": 812,
+    "speed": 85,
+    "stats": {
+      "hp": 100,
+      "atk": 125,
+      "def": 90,
+      "spa": 60,
+      "spd": 70,
+      "spe": 85
+    },
+    "bst": 530,
+    "nameZh": "轟擂金剛猩",
+    "nameEn": "Rillaboom",
+    "types": [
+      "grass"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/812.png",
+    "mega": false
+  },
   "roserade": {
     "dex": 407,
     "ndex": 407,
@@ -4739,6 +5256,50 @@
       "ghost"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10066.png",
+    "mega": true
+  },
+  "salamence": {
+    "dex": 373,
+    "ndex": 373,
+    "speed": 100,
+    "stats": {
+      "hp": 95,
+      "atk": 135,
+      "def": 80,
+      "spa": 110,
+      "spd": 80,
+      "spe": 100
+    },
+    "bst": 600,
+    "nameZh": "暴飛龍",
+    "nameEn": "Salamence",
+    "types": [
+      "dragon",
+      "flying"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/373.png",
+    "mega": false
+  },
+  "salamence-mega": {
+    "dex": 10089,
+    "ndex": 373,
+    "speed": 120,
+    "stats": {
+      "hp": 95,
+      "atk": 145,
+      "def": 130,
+      "spa": 120,
+      "spd": 90,
+      "spe": 120
+    },
+    "bst": 700,
+    "nameZh": "超級暴飛龍",
+    "nameEn": "Mega Salamence",
+    "types": [
+      "dragon",
+      "flying"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10089.png",
     "mega": true
   },
   "salazzle": {
@@ -5196,6 +5757,27 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1013.png",
     "mega": false
   },
+  "sirfetchd": {
+    "dex": 865,
+    "ndex": 865,
+    "speed": 65,
+    "stats": {
+      "hp": 62,
+      "atk": 135,
+      "def": 95,
+      "spa": 68,
+      "spd": 82,
+      "spe": 65
+    },
+    "bst": 507,
+    "nameZh": "蔥遊兵",
+    "nameEn": "Sirfetch’d",
+    "types": [
+      "fighting"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/865.png",
+    "mega": false
+  },
   "skarmory": {
     "dex": 227,
     "ndex": 227,
@@ -5458,6 +6040,28 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/442.png",
     "mega": false
   },
+  "squawkabilly-green-plumage": {
+    "dex": 931,
+    "ndex": 931,
+    "speed": 92,
+    "stats": {
+      "hp": 82,
+      "atk": 96,
+      "def": 51,
+      "spa": 45,
+      "spd": 51,
+      "spe": 92
+    },
+    "bst": 417,
+    "nameZh": "怒鸚哥",
+    "nameEn": "Squawkabilly",
+    "types": [
+      "normal",
+      "flying"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/931.png",
+    "mega": false
+  },
   "staraptor": {
     "dex": 398,
     "ndex": 398,
@@ -5634,6 +6238,27 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10180.png",
     "mega": false
   },
+  "swalot": {
+    "dex": 317,
+    "ndex": 317,
+    "speed": 55,
+    "stats": {
+      "hp": 100,
+      "atk": 73,
+      "def": 83,
+      "spa": 73,
+      "spd": 83,
+      "spe": 55
+    },
+    "bst": 467,
+    "nameZh": "吞食獸",
+    "nameEn": "Swalot",
+    "types": [
+      "poison"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/317.png",
+    "mega": false
+  },
   "swampert": {
     "dex": 260,
     "ndex": 260,
@@ -5807,6 +6432,27 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10250.png",
     "mega": false
   },
+  "thievul": {
+    "dex": 828,
+    "ndex": 828,
+    "speed": 90,
+    "stats": {
+      "hp": 70,
+      "atk": 58,
+      "def": 58,
+      "spa": 87,
+      "spd": 92,
+      "spe": 90
+    },
+    "bst": 455,
+    "nameZh": "狐大盜",
+    "nameEn": "Thievul",
+    "types": [
+      "dark"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/828.png",
+    "mega": false
+  },
   "tinkaton": {
     "dex": 959,
     "ndex": 959,
@@ -5936,6 +6582,50 @@
       "fighting"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/454.png",
+    "mega": false
+  },
+  "toxtricity-amped": {
+    "dex": 849,
+    "ndex": 849,
+    "speed": 75,
+    "stats": {
+      "hp": 75,
+      "atk": 98,
+      "def": 70,
+      "spa": 114,
+      "spd": 70,
+      "spe": 75
+    },
+    "bst": 502,
+    "nameZh": "顫弦蠑螈（高調）",
+    "nameEn": "Toxtricity (Amped)",
+    "types": [
+      "electric",
+      "poison"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/849.png",
+    "mega": false
+  },
+  "toxtricity-low-key": {
+    "dex": 10184,
+    "ndex": 849,
+    "speed": 75,
+    "stats": {
+      "hp": 75,
+      "atk": 98,
+      "def": 70,
+      "spa": 114,
+      "spd": 70,
+      "spe": 75
+    },
+    "bst": 502,
+    "nameZh": "顫弦蠑螈（低調）",
+    "nameEn": "Toxtricity (Low Key)",
+    "types": [
+      "electric",
+      "poison"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10184.png",
     "mega": false
   },
   "trevenant": {
@@ -6370,6 +7060,28 @@
       "fairy"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/547.png",
+    "mega": false
+  },
+  "wigglytuff": {
+    "dex": 40,
+    "ndex": 40,
+    "speed": 45,
+    "stats": {
+      "hp": 140,
+      "atk": 70,
+      "def": 45,
+      "spa": 85,
+      "spd": 50,
+      "spe": 45
+    },
+    "bst": 435,
+    "nameZh": "胖可丁",
+    "nameEn": "Wigglytuff",
+    "types": [
+      "normal",
+      "fairy"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/40.png",
     "mega": false
   },
   "wyrdeer": {
