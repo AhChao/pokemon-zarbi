@@ -90,7 +90,8 @@ export function viewQuiz() {
         <input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"${L === 'en' ? ' autocorrect="off"' : ''}
                placeholder="${esc(t('who.placeholder'))}" aria-label="${esc(t('v.quizview.whoPrompt.' + L))}" data-who-input />
         <button class="btn btn--accent" data-act="who-submit">${esc(t('who.submit'))}</button>
-      </div>`;
+      </div>
+      <p class="who-note">${esc(t('v.quizview.whoNote'))}</p>`;
     const input = body.querySelector('[data-who-input]');
     keepInputVisible(input);
     const submit = () => answerWho(input.value, node);

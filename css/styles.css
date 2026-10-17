@@ -235,6 +235,7 @@ h2 { font-size: 1.2rem; margin: 0 0 12px; }
 }
 .matchup__vs { color: var(--c-muted); font-weight: 700; }
 .matchup__defs { display: flex; gap: 6px; }
+.who-note { text-align: center; font-size: .8rem; color: var(--c-muted); margin: 8px 0 0; }
 .q-prompt { text-align: center; color: var(--c-muted); margin: 6px 0 18px; }
 
 .options { display: grid; gap: 10px; }

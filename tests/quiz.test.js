@@ -163,17 +163,12 @@ test('我是誰計分：中黑點、括號等符號略過', () => {
   assert.ok(whoAnswerCorrect(tauros, '帕底亞肯泰羅鬥戰種')); // 去括號
 });
 
-test('我是誰計分：提示難度地區名可有可無、其他難度需完整', () => {
+test('我是誰計分：地區名提示一律露出，任何難度都可省略', () => {
   const q = { mode: 'who', key: 'ninetales-alola', nameZh: '阿羅拉九尾', nameEn: 'Alolan Ninetales' };
-  // 提示難度（veryeasy/easy）：打不打地區名都算對
-  for (const d of ['veryeasy', 'easy']) {
+  // 地區名在提示裡一律露出（2026-10 Steven 裁決）：所有難度打不打地區名都算對
+  for (const d of ['veryeasy', 'easy', 'normal', 'hard']) {
     assert.ok(whoAnswerCorrect(q, '阿羅拉九尾', d), `${d} 完整名應對`);
     assert.ok(whoAnswerCorrect(q, '九尾', d), `${d} 省略地區名應對`);
-  }
-  // 其他難度（normal/hard）：必須完整名
-  for (const d of ['normal', 'hard']) {
-    assert.ok(whoAnswerCorrect(q, '阿羅拉九尾', d), `${d} 完整名應對`);
-    assert.ok(!whoAnswerCorrect(q, '九尾', d), `${d} 省略地區名不應對`);
   }
   // 非地區形態不受影響：提示難度也不能少打字
   const pika = { mode: 'who', key: 'pikachu', nameZh: '皮卡丘' };

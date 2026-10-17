@@ -2,6 +2,7 @@ export default {
   'v.quizview.speedLabel': '速度 {speed}',
   'v.quizview.speedRight': '答對了！{name} 比較快（速度 {speed}）',
   'v.quizview.speedWrong': '答錯了，{name} 比較快（速度 {speed}）',
+  'v.quizview.whoNote': '標點與特殊符號可以不打，大小寫不拘。',
   'v.quizview.whoPrompt.zh': '這是誰？打出中文名字',
   'v.quizview.whoPrompt.en': '這是誰？打出英文名字',
   'v.quizview.thisRecord': '這次紀錄',

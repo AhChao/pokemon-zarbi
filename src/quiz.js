@@ -3,7 +3,7 @@
 
 import { TYPES, multiplier } from './data/typechart.js';
 import { hashSeed, makeRng, makeRandom } from './rng.js';
-import { normalizeNameEn, regionPrefixFor, targetName, normLang } from './who-lang.js';
+import { normalizeNameEn, regionPrefixFor, megaForms, stripQualifier, targetName, normLang } from './who-lang.js';
 
 export const DEFAULT_QUESTION_COUNT = 10;
 export const MIN_QUESTION_COUNT = 10;
@@ -153,7 +153,7 @@ const ROMAN_NUM = {
 };
 // 比對時略過的符號：中黑點/中點/句號、全/半形括號、英文點與撇號、頓號（不影響可辨識的名字主體）。
 // 例：卡璞・鳴鳴＝卡璞鳴鳴＝卡璞。鳴鳴、帕底亞肯泰羅（鬥戰種）＝帕底亞肯泰羅鬥戰種、Farfetch’d＝farfetchd。
-const NAME_PUNCT = /[・·‧（）()．.。’'、]/g;
+const NAME_PUNCT = /[・·‧（）()．.。’'、:：]/g;
 
 // 名字正規化：中文名裡內含的英數（如 3D龍、噴火龍 Mega Y）容許全形/半形、
 // 大小寫、空白差異；羅馬數字可打阿拉伯數字、標點符號略過；其餘字元需一字不漏。
@@ -168,9 +168,6 @@ export function normalizeName(s) {
     .replace(NAME_PUNCT, '') // 略過中黑點／括號／點／撇號等符號
     .replace(/\s+/g, ''); // 空白不計入比對
 }
-
-// 會露出「第一個字」提示的難度；此時地區形態可省略地區名。
-const WHO_HINT_DIFFICULTIES = new Set(['veryeasy', 'easy']);
 
 // 依作答語言選正規化：英文走 normalizeNameEn，中文走 normalizeName。
 export function normalizeFor(s, lang) {
@@ -188,15 +185,24 @@ export function whoBaseName(q, lang = 'zh') {
 }
 
 // 我是誰計分：只比「作答語言」的名字（正規化後），中文作答比 nameZh、英文作答比 nameEn。
-// 提示難度（veryeasy/easy）：地區形態打不打地區名都算對；其他難度需完整名。
+// 地區前綴與 Mega 前綴提示一律露出，不用打；結尾括號限定詞可省略；Mega 的 X/Y/Z 仍須打。
 export function whoAnswerCorrect(q, typed, difficulty, lang = 'zh') {
   const t = normalizeFor(typed, lang);
   if (!t) return false;
-  if (t === normalizeFor(targetName(q, lang), lang)) return true;
-  if (WHO_HINT_DIFFICULTIES.has(difficulty)) {
-    const base = whoBaseName(q, lang);
-    if (base && t === normalizeFor(base, lang)) return true;
-  }
+  const target = targetName(q, lang);
+  if (t === normalizeFor(target, lang)) return true;
+  // 尼多朗♂／♀：性別符號可省略（打 nidoran 也算），打 nidoranm / nidoran male 仍照常。
+  if (/[♀♂]/.test(target) && t === normalizeFor(target.replace(/[♀♂]/g, ''), lang)) return true;
+  // 括號限定詞（雄性／Female／流水種…）任何難度都可省略。
+  const noQual = stripQualifier(target);
+  if (noQual && t === normalizeFor(noQual, lang)) return true;
+  // Mega：前綴在提示裡已給，可省略；結尾 X/Y/Z 仍須打。
+  if (megaForms(q, lang).some((n) => t === normalizeFor(n, lang))) return true;
+  // 地區前綴（阿羅拉／Alolan…）在提示裡一律露出，所以任何難度都不必打。
+  const base = whoBaseName(q, lang);
+  if (base && t === normalizeFor(base, lang)) return true;
+  const baseNoQual = base && stripQualifier(base);
+  if (baseNoQual && t === normalizeFor(baseNoQual, lang)) return true;
   return false;
 }
 
@@ -221,16 +227,21 @@ export function speedLines(base) {
 // （子序列：對的字之間可跳過沒打的字），算對幾字得幾分；該題下限 0 分。回傳 0..10。
 // 名字先正規化（全形→半形、小寫、去空白）再逐字比，故 3D龍/3d龍 同分。
 export function whoCharScore(q, typed, lang = 'zh') {
-  const target = Array.from(normalizeFor(targetName(q, lang), lang));
-  if (target.length === 0) return 0;
-  const per = 10 / target.length;
-  let pt = 0, matched = 0;
-  for (const ch of Array.from(normalizeFor(typed, lang))) {
-    let found = -1;
-    for (let j = pt; j < target.length; j++) { if (target[j] === ch) { found = j; break; } }
-    if (found >= 0) { matched++; pt = found + 1; }
-  }
-  return Math.max(0, Math.min(10, matched * per));
+  const typedChars = Array.from(normalizeFor(typed, lang));
+  const scoreAgainst = (name) => {
+    const target = Array.from(normalizeFor(name, lang));
+    if (target.length === 0) return 0;
+    const per = 10 / target.length;
+    let pt = 0, matched = 0;
+    for (const ch of typedChars) {
+      let found = -1;
+      for (let j = pt; j < target.length; j++) { if (target[j] === ch) { found = j; break; } }
+      if (found >= 0) { matched++; pt = found + 1; }
+    }
+    return Math.max(0, Math.min(10, matched * per));
+  };
+  // Mega 題省略前綴或 X/Y/Z 也算滿分，取各寫法的最高分。
+  return Math.max(scoreAgainst(targetName(q, lang)), ...megaForms(q, lang).map(scoreAgainst));
 }
 
 // 整份按字計分（我是誰）：各題 whoCharScore 加總，範圍 0..題數×10。

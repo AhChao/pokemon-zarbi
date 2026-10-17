@@ -2,6 +2,7 @@ export default {
   'v.quizview.speedLabel': 'Speed {speed}',
   'v.quizview.speedRight': 'Correct! {name} is faster (Speed {speed}).',
   'v.quizview.speedWrong': 'Not quite. {name} is faster (Speed {speed}).',
+  'v.quizview.whoNote': 'Punctuation and special symbols are optional. Case and accents are ignored.',
   'v.quizview.whoPrompt.zh': 'Who is it? Type the Chinese name',
   'v.quizview.whoPrompt.en': 'Who is it? Type the English name',
   'v.quizview.thisRecord': 'This attempt',

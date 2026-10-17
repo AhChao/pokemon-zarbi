@@ -92,6 +92,7 @@ export function viewMaster() {
                  placeholder="${esc(t('who.placeholder'))}" aria-label="${esc(t('who.prompt'))}" data-who-input />
           <button class="btn btn--accent" data-act="who-submit">${esc(t('who.submit'))}</button>
         </div>
+        <p class="who-note">${esc(t('v.quizview.whoNote'))}</p>
       </div>
       <p class="feedback"></p>
       <button class="btn btn--primary" data-act="next" hidden></button>
