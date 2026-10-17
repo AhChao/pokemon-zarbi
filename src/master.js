@@ -6,6 +6,8 @@
 //   mistakes   總失誤次數
 //   attempts   { key: 該隻答錯幾次 }（>0 即非一次命中；最大者＝你的剋星）
 //   wrongs     { key: [你打過的錯字…] }（供「你曾經叫他」「最可惜的一次」）
+//   wrongsEn   同 wrongs，但是用英文作答時打的錯字（舊紀錄沒有這欄；wrongs 一律視為中文）
+//   lang       最近一次練習時的作答語言（'zh'|'en'；舊紀錄缺欄＝'zh'）
 //   bestStreak 最長連續「一次就答對」連勝
 //   curStreak  目前連勝（跨答題累進，存著才能跨 session 接續）
 //   startedAt  第一次開始這個池的時間戳（ms）
@@ -32,7 +34,7 @@ export function masterAvailable() {
 }
 
 function blank() {
-  return { done: [], mistakes: 0, attempts: {}, wrongs: {}, bestStreak: 0, curStreak: 0, startedAt: 0, days: [], sessions: 0 };
+  return { done: [], mistakes: 0, attempts: {}, wrongs: {}, wrongsEn: {}, lang: 'zh', bestStreak: 0, curStreak: 0, startedAt: 0, days: [], sessions: 0 };
 }
 
 // 取某池進度（補齊缺欄，容錯舊資料）。
@@ -47,6 +49,8 @@ export function getMaster(poolKey) {
         mistakes: o.mistakes || 0,
         attempts: o.attempts && typeof o.attempts === 'object' ? o.attempts : {},
         wrongs: o.wrongs && typeof o.wrongs === 'object' ? o.wrongs : {},
+        wrongsEn: o.wrongsEn && typeof o.wrongsEn === 'object' ? o.wrongsEn : {},
+        lang: o.lang === 'en' ? 'en' : 'zh',
         bestStreak: o.bestStreak || 0,
         curStreak: o.curStreak || 0,
         startedAt: o.startedAt || 0,
@@ -69,10 +73,11 @@ export function resetMaster(poolKey) {
   return blank();
 }
 
-// 記一個錯字（截斷、去重、限量）。直接改傳入的 rec。
-export function pushWrong(rec, key, typed) {
+// 記一個錯字（截斷、去重、限量）。直接改傳入的 rec；英文作答記進 wrongsEn，中文（含舊資料）記進 wrongs。
+export function pushWrong(rec, key, typed, lang = 'zh') {
   const s = String(typed == null ? '' : typed).trim().slice(0, WRONG_MAXLEN);
   if (!s) return;
-  const arr = rec.wrongs[key] || (rec.wrongs[key] = []);
+  const map = lang === 'en' ? (rec.wrongsEn || (rec.wrongsEn = {})) : rec.wrongs;
+  const arr = map[key] || (map[key] = []);
   if (!arr.includes(s) && arr.length < WRONGS_PER_MON) arr.push(s);
 }

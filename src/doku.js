@@ -4,20 +4,20 @@
 // 類別只用現有 dex-national 資料導出：屬性 / 地區 / 純單屬性 / Mega / 名字字數。
 
 import { TYPES } from './data/typechart.js';
-import { typeName } from './i18n.js';
+import { t, typeName } from './i18n.js';
 import { hashSeed, makeRng, makeRandom } from './rng.js';
 
 // 地區：依國家圖鑑編號 ndex（地區形態仍歸本體所屬世代；此定義單純且 region×type 零空格）。
 const REGIONS = [
-  { key: 'g1', region: '關都', min: 1, max: 151 },
-  { key: 'g2', region: '城都', min: 152, max: 251 },
-  { key: 'g3', region: '豐緣', min: 252, max: 386 },
-  { key: 'g4', region: '神奧', min: 387, max: 493 },
-  { key: 'g5', region: '合眾', min: 494, max: 649 },
-  { key: 'g6', region: '卡洛斯', min: 650, max: 721 },
-  { key: 'g7', region: '阿羅拉', min: 722, max: 809 },
-  { key: 'g8', region: '伽勒爾', min: 810, max: 905 },
-  { key: 'g9', region: '帕底亞', min: 906, max: 1025 },
+  { key: 'g1', min: 1, max: 151 },
+  { key: 'g2', min: 152, max: 251 },
+  { key: 'g3', min: 252, max: 386 },
+  { key: 'g4', min: 387, max: 493 },
+  { key: 'g5', min: 494, max: 649 },
+  { key: 'g6', min: 650, max: 721 },
+  { key: 'g7', min: 722, max: 809 },
+  { key: 'g8', min: 810, max: 905 },
+  { key: 'g9', min: 906, max: 1025 },
 ];
 
 // 名字字數可用值（依分佈避開過冷門：2~6 字各有足量寶可夢）。
@@ -57,15 +57,15 @@ export function baseNameLen(entry) {
 function buildCategories() {
   const cats = [];
   for (const tk of TYPES) {
-    cats.push({ id: `type:${tk}`, kind: 'type', value: tk, label: typeName(tk), test: (p) => p.types.includes(tk) });
+    cats.push({ id: `type:${tk}`, kind: 'type', value: tk, get label() { return typeName(tk); }, test: (p) => p.types.includes(tk) });
   }
   for (const r of REGIONS) {
-    cats.push({ id: `region:${r.key}`, kind: 'region', value: r.key, label: r.region, test: (p) => { const nd = p.ndex || 0; return nd >= r.min && nd <= r.max; } });
+    cats.push({ id: `region:${r.key}`, kind: 'region', value: r.key, get label() { return t(`v.doku.region.${r.key}`); }, test: (p) => { const nd = p.ndex || 0; return nd >= r.min && nd <= r.max; } });
   }
-  cats.push({ id: 'mono', kind: 'mono', value: null, label: '純單屬性', test: (p) => (p.types || []).length === 1 });
-  cats.push({ id: 'mega', kind: 'mega', value: null, label: 'Mega', test: (p) => !!p.mega });
+  cats.push({ id: 'mono', kind: 'mono', value: null, get label() { return t('v.doku.cat.mono'); }, test: (p) => (p.types || []).length === 1 });
+  cats.push({ id: 'mega', kind: 'mega', value: null, get label() { return t('v.doku.cat.mega'); }, test: (p) => !!p.mega });
   for (const n of NAME_LENGTHS) {
-    cats.push({ id: `len:${n}`, kind: 'namelen', value: n, label: `名字 ${n} 字`, test: (p) => baseNameLen(p) === n });
+    cats.push({ id: `len:${n}`, kind: 'namelen', value: n, get label() { return t('v.doku.cat.namelen', { n }); }, test: (p) => baseNameLen(p) === n });
   }
   return cats;
 }
@@ -91,7 +91,7 @@ function buildCells(rows, cols, members, pool) {
       const canon = ans[0];
       cells.push({
         r: ri, c: ci, count: ans.length,
-        canonicalKey: canon.key, canonicalName: canon.nameZh, canonicalImage: canon.image, canonicalMega: !!canon.mega,
+        canonicalKey: canon.key, canonicalName: canon.nameZh, canonicalNameEn: canon.nameEn, canonicalImage: canon.image, canonicalMega: !!canon.mega,
       });
     }
   }

@@ -1,27 +1,32 @@
 // 「我是誰」共用純邏輯：地區前綴判斷與提示字串產生。被 quiz / master / builder 三個畫面共用。
+// 名字規則（目標名、地區前綴）在 who-lang.js；這裡只負責把它排成提示。
 import { esc } from './ui.js';
+import { getLang } from './i18n.js';
+import { regionPrefixFor, targetName, normLang } from './who-lang.js';
 
-// 地區形態的中文前綴：提示時整段直接顯示（露「阿」這種前綴第一個字沒意義）。
-export const REGION_ZH = { alola: '阿羅拉', galar: '伽勒爾', hisui: '洗翠', paldea: '帕底亞' };
-export function regionPrefixOf(q) {
-  for (const tag in REGION_ZH) {
-    if (q.key && q.key.includes(`-${tag}`) && q.nameZh.startsWith(REGION_ZH[tag])) return REGION_ZH[tag];
-  }
-  return '';
+export function regionPrefixOf(q, lang = getLang()) {
+  return regionPrefixFor(q, lang);
 }
 
-// 我是誰提示：veryeasy/easy 露第一個字、其餘 ○；normal 全 ○；hard 無提示。
-// 地區形態：前綴（阿羅拉/洗翠…）整段直接顯示，提示套用在前綴後的本體名。
-export function whoHint(q, difficulty) {
+// 我是誰提示：veryeasy/easy 露第一個字（母）、其餘 ○；normal 全 ○；hard 無提示。
+// 地區形態：前綴（阿羅拉/洗翠、Alolan/Hisuian…）整段直接顯示，提示套用在前綴後的本體名。
+// 英文：空白顯示成較寬的間隔、標點（-、'、.、:）照原樣露出（比對時本來就略過），字母才用 ○。
+export function whoHint(q, difficulty, lang = getLang()) {
   if (difficulty === 'hard') return '';
-  const prefix = regionPrefixOf(q);
+  const l = normLang(lang);
+  const full = targetName(q, l);
+  const prefix = regionPrefixFor(q, l);
   const lead = prefix ? `<strong>${esc(prefix)}</strong> ` : '';
-  const chars = Array.from(prefix ? q.nameZh.slice(prefix.length) : q.nameZh);
-  if (difficulty === 'veryeasy' || difficulty === 'easy') {
-    return lead + chars.map((c, i) => (i === 0 ? `<strong>${esc(c)}</strong>` : '○')).join(' ');
-  }
-  if (difficulty === 'normal') {
-    return lead + chars.map(() => '○').join(' ');
-  }
-  return '';
+  const rest = (prefix ? full.slice(prefix.length) : full).trim();
+  const chars = Array.from(rest);
+  const reveal = difficulty === 'veryeasy' || difficulty === 'easy';
+  if (!reveal && difficulty !== 'normal') return '';
+  const cell = (c, i) => {
+    if (l === 'en') {
+      if (/\s/.test(c)) return '&emsp;';
+      if (!/[A-Za-z0-9]/.test(c)) return esc(c);
+    }
+    return reveal && i === 0 ? `<strong>${esc(c)}</strong>` : '○';
+  };
+  return lead + chars.map(cell).join(' ');
 }

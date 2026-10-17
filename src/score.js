@@ -9,8 +9,8 @@ export function scoreModesFor(mode) {
 }
 
 // 按字計分專用百分制（0..100）。
-export function charPct(quiz, answers) {
-  return (scoreQuizChar(quiz, answers) / (quiz.count * 10)) * 100;
+export function charPct(quiz, answers, lang) {
+  return (scoreQuizChar(quiz, answers, lang) / (quiz.count * 10)) * 100;
 }
 
 // 由（已解碼/歷史）結果取百分制，供比較與配色：按字計分 score 已是百分制；正常＝答對/題數×100。

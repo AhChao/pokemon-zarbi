@@ -1,5 +1,5 @@
 // 聯防小工具：屬性/隊伍綜合評估與 meta 補洞建議。
-import { TYPES, TYPE_META, formatMultiplier, multiplier } from '../data/typechart.js';
+import { TYPES, TYPE_META, formatMultiplier, multiplier, singleMultiplier } from '../data/typechart.js';
 import { monDefenseBuckets, monOffenseBuckets } from '../coverage.js';
 import { t, typeName } from '../i18n.js';
 import { DATA } from '../state.js';
@@ -238,7 +238,7 @@ export function buildTeamTool() {
     }
     // 覆蓋：每個防守屬性取全隊最佳招式倍率（含屬修）。<2＝硬漏洞、[2,3)＝沒人 3 倍。
     if (withAtk.length) {
-      const bestOf = (d) => Math.max(0, ...withAtk.flatMap((m) => m.atk.map((mv) => atkMult(m, mv, d))));
+      const bestOf = (d) => Math.max(0, ...withAtk.flatMap((m) => m.atk.map((mv) => singleMultiplier(mv, d) * (m.def.includes(mv) ? 1.5 : 1))));
       offHoles = TYPES.filter((d) => bestOf(d) < 2);
       const soft = TYPES.filter((d) => { const b = bestOf(d); return b >= 2 && b < 3; });
       if (offHoles.length) {

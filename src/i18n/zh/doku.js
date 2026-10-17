@@ -1,0 +1,16 @@
+export default {
+  'v.doku.region.g1': '關都',
+  'v.doku.region.g2': '城都',
+  'v.doku.region.g3': '豐緣',
+  'v.doku.region.g4': '神奧',
+  'v.doku.region.g5': '合眾',
+  'v.doku.region.g6': '卡洛斯',
+  'v.doku.region.g7': '阿羅拉',
+  'v.doku.region.g8': '伽勒爾',
+  'v.doku.region.g9': '帕底亞',
+  'v.doku.cat.mono': '純單屬性',
+  'v.doku.cat.mega': 'Mega',
+  'v.doku.cat.namelen': '名字 {n} 字',
+  'v.doku.shareLinkAria': '分享連結',
+  'v.doku.closeAria': '關閉',
+};

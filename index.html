@@ -18,6 +18,16 @@
   <link rel="icon" type="image/svg+xml" href="./assets/ui/favicon.svg" />
   <link rel="stylesheet" href="./css/styles.css" />
   <script>
+    // 語言早綁定：<html lang> 先對，避免閃爍（偏好 > 瀏覽器語言；實際字串由 src/lang-ui.js 套）。
+    (function () {
+      try {
+        var l = localStorage.getItem('poke-quest.lang');
+        if (l !== 'zh' && l !== 'en') l = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+        document.documentElement.lang = l === 'zh' ? 'zh-Hant' : 'en';
+      } catch (e) { /* 維持預設 */ }
+    })();
+  </script>
+  <script>
     // 主題早綁定（避免閃爍）：讀使用者偏好（system/light/dark，預設跟瀏覽器），解析成實際亮/暗。
     (function () {
       try {
@@ -32,17 +42,20 @@
 </head>
 <body>
   <header class="topbar">
-    <button class="brand" type="button" data-nav="home" aria-label="返回首頁">
+    <button class="brand" type="button" data-nav="home" aria-label="返回首頁" data-i18n-aria="brand.homeAria">
       <span class="brand__mark" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 400 400"><defs><mask id="brand-eye"><rect width="400" height="400" fill="#fff"/><circle cx="200" cy="160" r="50" fill="#000"/></mask></defs><g stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M 50,170 A 150,150 0 0,0 350,170"/><line x1="130" y1="230" x2="105" y2="255"/><line x1="200" y1="240" x2="200" y2="320"/><line x1="270" y1="230" x2="295" y2="255"/><line x1="200" y1="70" x2="200" y2="50"/></g><circle cx="200" cy="160" r="80" fill="currentColor" mask="url(#brand-eye)"/><path d="M 175,135 C 175,110 225,110 225,135 C 225,155 200,160 200,175" stroke="currentColor" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="200" cy="195" r="7" fill="currentColor"/></svg></span>
       <span class="brand__name">Zarbi</span>
     </button>
-    <button class="theme-toggle" type="button" data-theme-toggle aria-label="切換主題"></button>
+    <div class="topbar__tools">
+      <button class="lang-toggle" type="button" data-lang-toggle></button>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="切換主題"></button>
+    </div>
   </header>
 
   <main id="app" class="app" aria-live="polite"></main>
 
   <footer class="footer">
-    <span>屬性相剋資料為第六世代以後標準</span>
+    <span data-i18n="footer.note">屬性相剋資料為第六世代以後標準</span>
   </footer>
 
   <script type="module" src="./src/app.js"></script>

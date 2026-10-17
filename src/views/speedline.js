@@ -1,6 +1,7 @@
 // 速度線表（Lv50 實數），含欄首 tooltip。
 import { go } from '../core.js';
 import { t } from '../i18n.js';
+import { pokeName } from '../names.js';
 import { defaultSeason, seasonKeys, seasonLabel, seasonPool } from '../pool.js';
 import { DEFAULT_SPEED_DIFFICULTY, newSeed, normalizeName, speedLines } from '../quiz.js';
 import { SPD_PERROW_KEY, state } from '../state.js';
@@ -87,19 +88,10 @@ export function buildSpeedTable(season, perRow = 10) {
   }
   const speeds = [...bySpeed.keys()].sort((a, b) => b - a);
 
-  // 每欄：[key, 標籤, 欄首說明]。說明在桌機 hover、手機點擊欄首時浮現。
+  // 每欄 key；標籤與欄首說明走字典（v.speedline.col.<key>[.tip]），桌機 hover、手機點擊欄首時浮現。
   // 定義採《冠軍》制度：能力點數（取代努力值，單項上限 32、直接加實數值），個體值固定最大。
-  const cols = [
-    ['max', '最速', '速度能力點數 32（滿）＋加速性格（×1.1）。「最速」＝速度衝到最高。'],
-    ['neu', '準速', '速度能力點數 32（滿）、性格無修正。「準速」＝差最速一階，沒吃性格的 ×1.1。'],
-    ['noInv', '無振', '速度能力點數 0、性格無修正。「無振」源自日文「振り（分配點數）」，無振＝完全不投速度。'],
-    ['neg', '減速', '速度能力點數 0＋減速性格（×0.9）。'],
-    ['scarfMax', '圍巾·最速', '最速再 ×1.5（講究圍巾）。'],
-    ['scarfNeu', '圍巾·準速', '準速再 ×1.5（講究圍巾）。'],
-    ['twMax', '順風·最速', '最速再 ×2（順風）。'],
-    ['twNeu', '順風·準速', '準速再 ×2（順風）。'],
-    ['twNoInv', '順風·無振', '無振再 ×2（順風）。'],
-  ];
+  const cols = ['max', 'neu', 'noInv', 'neg', 'scarfMax', 'scarfNeu', 'twMax', 'twNeu', 'twNoInv'];
+  const col = (k) => t(`v.speedline.col.${k}`), tip = (k) => t(`v.speedline.col.${k}.tip`);
 
   // 種族值第一欄；立繪第二欄加寬（同速一整排不換行）；其後接各速度線。
   // 欄首包成 .spd-th，桌機再附 info icon（觸控不顯、省空間）；說明文字存在 data-coltip。
@@ -107,9 +99,9 @@ export function buildSpeedTable(season, perRow = 10) {
   const thCell = (cls, label, tip) =>
     `<th class="${cls}" data-coltip="${esc(tip)}"><span class="spd-th">${esc(label)}${tipIcon}</span></th>`;
   let head = '<tr>'
-    + thCell('spd-base', '種族', '速度種族值，是換算各速度線的基準')
-    + thCell('spd-mons', '寶可夢', '擁有此速度種族值的寶可夢，同速排成一列')
-    + cols.map(([, label, tip]) => thCell('', label, tip)).join('')
+    + thCell('spd-base', col('base'), tip('base'))
+    + thCell('spd-mons', col('mons'), tip('mons'))
+    + cols.map((k) => thCell('', col(k), tip(k))).join('')
     + '</tr>';
 
   let rows = '';
@@ -118,10 +110,10 @@ export function buildSpeedTable(season, perRow = 10) {
     const mons = bySpeed.get(spe)
       .slice()
       .sort((a, b) => (a.nameZh < b.nameZh ? -1 : a.nameZh > b.nameZh ? 1 : 0))
-      .map((p) => `<img class="spd-img" src="${esc(p.image)}" alt="${esc(p.nameZh)}" title="${esc(p.nameZh)}" loading="lazy" />`)
+      .map((p) => `<img class="spd-img" src="${esc(p.image)}" alt="${esc(pokeName(p))}" title="${esc(pokeName(p))}" loading="lazy" />`)
       .join('');
     rows += `<tr data-spe="${spe}"><th class="spd-base">${spe}</th><td class="spd-mons"><div class="spd-mons-wrap" style="width:${wrapW}px">${mons}</div></td>`;
-    for (const [k] of cols) rows += `<td>${ln[k]}</td>`;
+    for (const k of cols) rows += `<td>${ln[k]}</td>`;
     rows += '</tr>';
   }
   const table = el(`<table class="chart spd">${head}${rows}</table>`);
@@ -161,10 +153,7 @@ export function viewSpeedChart() {
         </div>
         <div class="table-wrap" data-table></div>
         <div class="muted spd-legend">
-          <p class="spd-legend__line"><b>投資</b>：最速＝速度能力點數 32（滿）＋加速性格 ×1.1；準速＝點數 32、無性格修正；無振＝點數 0；減速＝點數 0＋減速性格 ×0.9。</p>
-          <p class="spd-legend__line"><b>道具・場地</b>：圍巾（講究圍巾）×1.5；順風 ×2。</p>
-          <p class="spd-legend__line"><b>《冠軍》與舊世代差異</b>：舊作的「努力值」（單項最多 252、合計 510、每 4 點 +1）與「個體值」，在《冠軍》改成「能力點數」——每隻固定 66 點、單項上限 32，直接加進 Lv50 實數值（每點 +1），個體值一律視為最大（31）。Lv50 下 32 點的效果剛好等於舊作 252 努力值、0 點等於 0 努力，故本表數字兩制相同。</p>
-          <p class="spd-legend__line"><b>日文詞源</b>：「最速」速度拉到最高；「準速」準＝次一階，滿投但不靠性格 ×1.1；「無振」振り＝分配點數，無振＝完全不投。</p>
+          ${['invest', 'items', 'diff', 'origin'].map((k) => `<p class="spd-legend__line"><b>${esc(t(`v.speedline.legend.${k}`))}</b>${esc(t('v.speedline.legend.sep'))}${esc(t(`v.speedline.legend.${k}Body`))}</p>`).join('\n          ')}
         </div>
         <button class="btn btn--ghost" data-nav="back">${esc(t('common.back'))}</button>
       </div>
@@ -233,7 +222,7 @@ export function viewSpeedChart() {
     row.addEventListener('animationend', () => row.classList.remove('row-hl'), { once: true });
     // 同速多隻時，標出目前這一隻立繪。
     node.querySelectorAll('.spd-img--hl').forEach((im) => im.classList.remove('spd-img--hl'));
-    const im = [...row.querySelectorAll('.spd-img')].find((x) => x.alt === target.nameZh);
+    const im = [...row.querySelectorAll('.spd-img')].find((x) => x.alt === pokeName(target));
     if (im) im.classList.add('spd-img--hl');
   };
   node.querySelector('[data-act="spd-go"]').onclick = doSearch;

@@ -1,7 +1,8 @@
 // 測驗進行：題型/速度/我是誰作答與計分流程（startQuiz 起一局）。
 import { gaEvent, go, rerender } from '../core.js';
 import { formatMultiplier } from '../data/typechart.js';
-import { t } from '../i18n.js';
+import { getLang, t } from '../i18n.js';
+import { pokeName } from '../names.js';
 import { buildQuiz } from '../pool.js';
 import { DEFAULT_QUESTION_COUNT, MAX_QUESTION_COUNT, MIN_QUESTION_COUNT, whoAnswerCorrect } from '../quiz.js';
 import { state } from '../state.js';
@@ -22,7 +23,7 @@ export function startQuiz({ mode = 'type', season = '', seed, difficulty = 'all'
     console.error(e);
     return viewHome();
   }
-  state.session = { quiz, answers: [], index: 0, locked: false, challenge, saved: false, meta: { mode, season, difficulty, count: total, scoreMode: sm } };
+  state.session = { quiz, answers: [], index: 0, locked: false, challenge, saved: false, meta: { mode, season, difficulty, count: total, scoreMode: sm, lang: getLang() } };
   // 一開局就背景預載全部題目立繪（我是誰黑影、速度題兩隻），之後換題免等。
   if (mode === 'who') prefetchImages(quiz.questions.map((q) => q.image));
   else if (mode === 'speed') prefetchImages(quiz.questions.flatMap((q) => q.options.map((o) => o.image)));
@@ -32,12 +33,15 @@ export function startQuiz({ mode = 'type', season = '', seed, difficulty = 'all'
 
 
 // ── 測驗畫面 ────────────────────────────────────────────────────
+// 這局的作答語言（開測當下的介面語言；舊 session / 自訂題庫缺欄時退回目前介面語言）。
+const sessionLang = () => state.session.meta.lang || getLang();
+
 export function pokeOption(p, i) {
   const b = el(`
     <button class="btn option option-poke" data-i="${i}">
-      <img class="poke-img" alt="${esc(p.nameZh)}" loading="lazy" />
-      <span class="poke-name">${esc(p.nameZh)}${p.mega ? ' <span class="mega-tag">MEGA</span>' : ''}</span>
-      <span class="poke-speed" data-speed hidden>${uiIcon('bolt')}速度 ${p.speed}</span>
+      <img class="poke-img" alt="${esc(pokeName(p))}" loading="lazy" />
+      <span class="poke-name">${esc(pokeName(p))}${p.mega ? ' <span class="mega-tag">MEGA</span>' : ''}</span>
+      <span class="poke-speed" data-speed hidden>${uiIcon('bolt')}${esc(t('v.quizview.speedLabel', { speed: p.speed }))}</span>
     </button>`);
   const img = b.querySelector('img');
   img.src = p.image;
@@ -69,7 +73,8 @@ export function viewQuiz() {
   const optWrap = node.querySelector('.options');
 
   if (q.mode === 'who') {
-    const hint = whoHint(q, state.session.meta.difficulty);
+    const L = sessionLang();
+    const hint = whoHint(q, state.session.meta.difficulty, L);
     body.innerHTML = `
       <div class="who-frame" style="--frame-fill:${frameFill(quiz.seed, index)}">
         <span class="who-corner who-corner--tl">${pokeballSvg()}</span>
@@ -82,8 +87,8 @@ export function viewQuiz() {
       ${hint ? `<p class="who-hint">${hint}</p>` : ''}
       <div class="code-box who-input">
         <span class="who-label">${esc(t('who.label'))}</span>
-        <input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"
-               placeholder="${esc(t('who.placeholder'))}" aria-label="${esc(t('who.prompt'))}" data-who-input />
+        <input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"${L === 'en' ? ' autocorrect="off"' : ''}
+               placeholder="${esc(t('who.placeholder'))}" aria-label="${esc(t('v.quizview.whoPrompt.' + L))}" data-who-input />
         <button class="btn btn--accent" data-act="who-submit">${esc(t('who.submit'))}</button>
       </div>`;
     const input = body.querySelector('[data-who-input]');
@@ -117,7 +122,7 @@ export function viewQuiz() {
   }
 
   setView(node);
-  if (q.mode === 'who') loadWhoImage(node, q, whoHint(q, state.session.meta.difficulty), { focus: true });
+  if (q.mode === 'who') loadWhoImage(node, q, whoHint(q, state.session.meta.difficulty, sessionLang()), { focus: true });
 }
 
 
@@ -138,7 +143,7 @@ export function repaintWho(node) {
   if (submitBtn) submitBtn.disabled = false;
   const fb = node.querySelector('.feedback'); fb.textContent = ''; fb.className = 'feedback';
   const next = node.querySelector('[data-act="next"]'); next.hidden = true; next.onclick = null;
-  loadWhoImage(node, q, whoHint(q, state.session.meta.difficulty), { focus: true }); // 等新立繪載好才解鎖、聚焦
+  loadWhoImage(node, q, whoHint(q, state.session.meta.difficulty, sessionLang()), { focus: true }); // 等新立繪載好才解鎖、聚焦
 }
 
 
@@ -148,16 +153,18 @@ export function answerWho(typed, node) {
   state.session.locked = true;
   const q = state.session.quiz.questions[state.session.index];
   state.session.answers[state.session.index] = typed;
-  const right = whoAnswerCorrect(q, typed, state.session.meta.difficulty);
+  const L = sessionLang();
+  const right = whoAnswerCorrect(q, typed, state.session.meta.difficulty, L);
+  const name = pokeName(q, L);
 
   node.querySelector('.who-stage')?.classList.add('revealed');
   node.querySelectorAll('.who-input input, .who-input button').forEach((e) => { e.disabled = true; });
 
-  const nameLine = el(`<p class="who-answer">${q.mega ? `${esc(q.nameZh)} <span class="mega-tag">MEGA</span>` : esc(q.nameZh)}</p>`);
+  const nameLine = el(`<p class="who-answer">${q.mega ? `${esc(name)} <span class="mega-tag">MEGA</span>` : esc(name)}</p>`);
   node.querySelector('[data-qbody]').appendChild(nameLine);
 
   const fb = node.querySelector('.feedback');
-  fb.textContent = right ? t('who.correct', { name: q.nameZh }) : t('who.wrong', { name: q.nameZh });
+  fb.textContent = right ? t('who.correct', { name }) : t('who.wrong', { name });
   fb.classList.add(right ? 'feedback--good' : 'feedback--bad');
 
   const last = state.session.index === state.session.quiz.count - 1;
@@ -191,7 +198,7 @@ export function answer(choice, node) {
   if (q.mode === 'speed') {
     node.querySelectorAll('[data-speed]').forEach((s) => { s.hidden = false; });
     const faster = q.options[q.correctIndex];
-    fb.textContent = (right ? '答對了！' : '答錯了，') + t('speed.fasterIs', { name: faster.nameZh, speed: faster.speed });
+    fb.textContent = t(right ? 'v.quizview.speedRight' : 'v.quizview.speedWrong', { name: pokeName(faster), speed: faster.speed });
   } else {
     fb.textContent = right ? t('quiz.correct') : t('quiz.wrong', { answer: formatMultiplier(q.correct) });
   }

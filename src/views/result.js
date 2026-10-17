@@ -2,7 +2,8 @@
 import { gaEvent, shareUrlFor } from '../core.js';
 import { formatMultiplier } from '../data/typechart.js';
 import { addHistory } from '../history.js';
-import { t } from '../i18n.js';
+import { getLang, t } from '../i18n.js';
+import { pokeName } from '../names.js';
 import { buildQuiz, quizLabel } from '../pool.js';
 import { newSeed, scoreQuiz, whoAnswerCorrect, whoCharScore } from '../quiz.js';
 import { charPct, fmtPct, pctOf } from '../score.js';
@@ -14,22 +15,22 @@ import { startQuiz } from './quiz.js';
 
 
 // ── 結果區塊（測驗完成頁與歷史詳情頁共用）──────────────────────
-export function reviewItem(q, ok, userAnswer, mark) {
+export function reviewItem(q, ok, userAnswer, mark, lang) {
   let detail;
   if (q.mode === 'who') {
     const typed = String(userAnswer == null ? '' : userAnswer).trim();
     detail = `
       <img class="rv-img" alt="" src="${esc(q.image)}" />
-      <span class="rv-poke">${esc(q.nameZh)}${q.mega ? ' <span class="mega-tag">MEGA</span>' : ''}</span>
+      <span class="rv-poke">${esc(pokeName(q, lang))}${q.mega ? ' <span class="mega-tag">MEGA</span>' : ''}</span>
       <span class="rv-tail">${typed ? esc(typed) : '—'}</span>`;
   } else if (q.mode === 'speed') {
     const [a, b] = q.pair;
     const faster = q.options[q.correctIndex];
     detail = `
-      <span class="rv-poke">${esc(a.nameZh)} <em>${a.speed}</em></span>
+      <span class="rv-poke">${esc(pokeName(a))} <em>${a.speed}</em></span>
       <span class="matchup__vs">vs</span>
-      <span class="rv-poke">${esc(b.nameZh)} <em>${b.speed}</em></span>
-      <span class="rv-tail">${esc(faster.nameZh)} 快</span>`;
+      <span class="rv-poke">${esc(pokeName(b))} <em>${b.speed}</em></span>
+      <span class="rv-tail">${esc(t('v.quizview.fasterTail', { name: pokeName(faster) }))}</span>`;
   } else {
     detail = `
       ${badge(q.atk)} <span class="matchup__vs">→</span> ${q.def.map((d) => badge(d)).join(' ')}
@@ -58,12 +59,13 @@ export function buildResultSection(quiz, answers, opts = {}) {
   const score100 = sm === 'normal';
   const usePct = charScore || score100; // 顯示 /100（不計分顯示題數）
   const total = quiz.count;
+  const L = meta.lang || getLang(); // 這份測驗當時的作答語言
 
-  const correct = scoreQuiz(quiz, answers);
+  const correct = scoreQuiz(quiz, answers, L);
   // 不計分/正常計分：算對幾題（正常計分換算 /100）。按字計分：各題 whoCharScore 加總換算 /100。
-  const pct = charScore ? charPct(quiz, answers) : (correct / total) * 100;
+  const pct = charScore ? charPct(quiz, answers, L) : (correct / total) * 100;
 
-  const code = encodeResult({ mode: meta.mode, season: meta.season, seed: quiz.seed, total, score: charScore ? pct : correct, difficulty, charScore, score100 });
+  const code = encodeResult({ mode: meta.mode, season: meta.season, seed: quiz.seed, total, score: charScore ? pct : correct, difficulty, charScore, score100, lang: L });
   const shareUrl = shareUrlFor(code);
 
   let challengeHtml = '';
@@ -78,10 +80,12 @@ export function buildResultSection(quiz, answers, opts = {}) {
     if (pct > themPct + eps) msg = t('challenge.beat', { you, them });
     else if (Math.abs(pct - themPct) <= eps) msg = t('challenge.tie', { you });
     else msg = t('challenge.lose', { you, them });
-    challengeHtml = `<div class="banner"><p style="font-weight:800;font-size:1.2rem">${esc(msg)}</p></div>`;
+    const diffLang = meta.mode === 'who' && th.lang && th.lang !== L;
+    const note = diffLang ? `<p class="muted">${esc(t('v.quizview.langDiffResult', { them: t('v.quizview.langName.' + th.lang), you: t('v.quizview.langName.' + L) }))}</p>` : '';
+    challengeHtml = `<div class="banner"><p style="font-weight:800;font-size:1.2rem">${esc(msg)}</p>${note}</div>`;
   }
 
-  const title = opts.history ? '這次紀錄' : t('result.title');
+  const title = opts.history ? t('v.quizview.thisRecord') : t('result.title');
   // 不計分：寫「答對 X / Y 題」；正常/按字計分：顯示 /100。
   const bigScore = usePct ? `${esc(fmtPct(pct))} / 100` : `${correct} / ${total}`;
   const scoreSub = charScore ? t('result.scoreChar', { total }) : t('result.score', { score: correct, total });
@@ -97,7 +101,7 @@ export function buildResultSection(quiz, answers, opts = {}) {
 
         <p class="label">${esc(t('result.yourCode'))}</p>
         <div class="code-box">
-          <input type="text" readonly value="${esc(shareUrl)}" aria-label="分享連結" />
+          <input type="text" readonly value="${esc(shareUrl)}" aria-label="${esc(t('v.quizview.shareLinkAria'))}" />
           <button class="btn btn--accent" data-act="copy">${esc(t('result.copy'))}</button>
         </div>
         <p class="muted">${esc(code)}</p>
@@ -115,11 +119,11 @@ export function buildResultSection(quiz, answers, opts = {}) {
   const reviewWrap = node.querySelector('.review');
   quiz.questions.forEach((q, i) => {
     if (charScore && q.mode === 'who') {
-      const s = whoCharScore(q, answers[i]);
-      reviewWrap.appendChild(reviewItem(q, s >= 10, answers[i], { text: fmtPct(s), tone: s >= 10 ? 'ok' : s > 0 ? 'mid' : 'no' }));
+      const s = whoCharScore(q, answers[i], L);
+      reviewWrap.appendChild(reviewItem(q, s >= 10, answers[i], { text: fmtPct(s), tone: s >= 10 ? 'ok' : s > 0 ? 'mid' : 'no' }, L));
     } else {
-      const ok = q.mode === 'who' ? whoAnswerCorrect(q, answers[i]) : answers[i] === q.correctIndex;
-      reviewWrap.appendChild(reviewItem(q, ok, answers[i]));
+      const ok = q.mode === 'who' ? whoAnswerCorrect(q, answers[i], undefined, L) : answers[i] === q.correctIndex;
+      reviewWrap.appendChild(reviewItem(q, ok, answers[i], null, L));
     }
   });
 
@@ -152,7 +156,7 @@ export function viewResult() {
   if (!state.session.saved) {
     addHistory({
       mode: meta.mode, season: meta.season, difficulty: meta.difficulty || 'all', seed: quiz.seed,
-      total, scoreMode, score: charScore ? pct : correct, answers: answers.slice(), code, ts: Date.now(),
+      total, scoreMode, score: charScore ? pct : correct, answers: answers.slice(), code, ts: Date.now(), lang: meta.lang || getLang(),
     });
     gaEvent('quiz_finish', {
       mode: meta.mode, season: meta.season, difficulty: meta.difficulty || 'all',
@@ -169,7 +173,7 @@ export function viewResult() {
 export function viewHistoryDetail() {
   const rec = state.viewingHistory;
   if (!rec) return viewHome();
-  const meta = { mode: rec.mode || 'type', season: rec.season || '', difficulty: rec.difficulty || 'all', scoreMode: rec.scoreMode || 'count' };
+  const meta = { mode: rec.mode || 'type', season: rec.season || '', difficulty: rec.difficulty || 'all', scoreMode: rec.scoreMode || 'count', lang: rec.lang || 'zh' };
   let quiz;
   try {
     quiz = buildQuiz({ mode: meta.mode, season: meta.season, seed: rec.seed, total: rec.total, difficulty: meta.difficulty });

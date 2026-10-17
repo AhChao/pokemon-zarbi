@@ -75,8 +75,8 @@ export function viewHome() {
 
       ${history.length ? `
       <div class="card">
-        <h2>最近紀錄</h2>
-        <p class="muted">保存在這台裝置，最多 5 筆 · 點擊看逐題檢討</p>
+        <h2>${esc(t('v.home.recent'))}</h2>
+        <p class="muted">${esc(t('v.home.recentNote'))}</p>
         <div class="history"></div>
       </div>` : ''}
     </section>`);
@@ -131,7 +131,7 @@ export function viewHome() {
           <span class="hist-score hist-score--${tone}">${esc(scoreText)}</span>
           <span class="hist-meta">
             <span class="hist-time">${esc(label)} · ${esc(relTime(rec.ts))}</span>
-            <span class="hist-code">分享碼 ${esc(rec.code.slice(0, 10))}…</span>
+            <span class="hist-code">${esc(t('v.home.shareCode'))} ${esc(rec.code.slice(0, 10))}…</span>
           </span>
           <span class="hist-chevron" aria-hidden="true">›</span>
         </button>`);

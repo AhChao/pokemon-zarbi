@@ -1,6 +1,6 @@
 // 準備畫面：選賽季/範圍/難度/題數/計分，顯示本局題目碼。
 import { gaEvent, go, shareUrlFor } from '../core.js';
-import { t } from '../i18n.js';
+import { getLang, t } from '../i18n.js';
 import { defaultSeason, defaultWhoPool, difficultyLabel, poolLabel, seasonKeys, seasonLabel, whoPoolKeys } from '../pool.js';
 import { DEFAULT_QUESTION_COUNT, DEFAULT_SPEED_DIFFICULTY, DEFAULT_WHO_DIFFICULTY, MAX_QUESTION_COUNT, MIN_QUESTION_COUNT, SPEED_DIFFICULTIES, WHO_DIFFICULTIES, newSeed } from '../quiz.js';
 import { scoreModesFor } from '../score.js';
@@ -35,7 +35,7 @@ export function viewSetup() {
   const charScore = mode === 'who' && scoreMode === 'char';
   const score100 = scoreMode === 'normal';
 
-  const code = encodeResult({ mode, season, seed, total: count, score: 0, difficulty, charScore, score100 });
+  const code = encodeResult({ mode, season, seed, total: count, score: 0, difficulty, charScore, score100, ...(mode === 'who' ? { lang: getLang() } : {}) });
   const url = shareUrlFor(code);
   const title = t(`quiz.${mode}.title`);
   const desc = t(`quiz.${mode}.desc`);
@@ -63,9 +63,9 @@ export function viewSetup() {
 
       <p class="label">${esc(t('setup.count'))}</p>
       <div class="count-pick">
-        <button class="count-step" data-count-step="-1" aria-label="減少題數" ${count <= MIN_QUESTION_COUNT ? 'disabled' : ''}>−</button>
+        <button class="count-step" data-count-step="-1" aria-label="${esc(t('v.setup.countDec'))}" ${count <= MIN_QUESTION_COUNT ? 'disabled' : ''}>−</button>
         <span class="count-val" data-count-val>${count}</span>
-        <button class="count-step" data-count-step="1" aria-label="增加題數" ${count >= MAX_QUESTION_COUNT ? 'disabled' : ''}>＋</button>
+        <button class="count-step" data-count-step="1" aria-label="${esc(t('v.setup.countInc'))}" ${count >= MAX_QUESTION_COUNT ? 'disabled' : ''}>＋</button>
       </div>
 
       ${mode === 'type' ? `
@@ -82,10 +82,10 @@ export function viewSetup() {
 
       <p class="label">${esc(t('home.thisCode'))}</p>
       <div class="code-box">
-        <input type="text" readonly value="${esc(url)}" aria-label="本局題目連結" data-this-url />
+        <input type="text" readonly value="${esc(url)}" aria-label="${esc(t('v.setup.thisUrl'))}" data-this-url />
         <button class="btn btn--accent" data-act="copy-share">${esc(t('home.copyShare'))}</button>
       </div>
-      <p class="muted">代碼 <strong>${esc(code)}</strong> · <button class="linklike" data-act="reroll">${esc(t('home.reroll'))}</button></p>
+      <p class="muted">${esc(t('v.setup.codeLabel'))} <strong>${esc(code)}</strong> · <button class="linklike" data-act="reroll">${esc(t('home.reroll'))}</button></p>
 
       <button class="btn btn--ghost" data-nav="home">${esc(t('common.back'))}</button>
     </section>`);

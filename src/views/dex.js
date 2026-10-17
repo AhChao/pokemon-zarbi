@@ -2,6 +2,7 @@
 import { TYPES, TYPE_META } from '../data/typechart.js';
 import { t, typeName } from '../i18n.js';
 import { GENERATIONS, poolLabel, seasonKeys, seasonLabel, whoPool } from '../pool.js';
+import { pokeName } from '../names.js';
 import { normalizeName } from '../quiz.js';
 import { DATA, state } from '../state.js';
 import { el, esc, setView, typeIcon, uiIcon } from '../ui.js';
@@ -88,8 +89,8 @@ export function viewDex() {
   pool.forEach((p) => {
     const cell = el(`
       <button class="dex-cell" data-types="${esc((p.types || []).join(' '))}" data-zh="${esc(normalizeName(p.nameZh))}" data-en="${esc(normalizeName(p.nameEn || ''))}">
-        <img class="dex-thumb" alt="${esc(p.nameZh)}" loading="lazy" />
-        <span class="dex-name">${esc(p.nameZh)}${p.mega ? ' <span class="mega-tag">MEGA</span>' : ''}</span>
+        <img class="dex-thumb" alt="${esc(pokeName(p))}" loading="lazy" />
+        <span class="dex-name">${esc(pokeName(p))}${p.mega ? ' <span class="mega-tag">MEGA</span>' : ''}</span>
       </button>`);
     const img = cell.querySelector('img');
     img.src = p.image;

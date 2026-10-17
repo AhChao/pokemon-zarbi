@@ -1,7 +1,8 @@
 // 寶可夢大師模式（本機走完整個池）。
 import { gaEvent, go, rerender } from '../core.js';
 import { TYPES } from '../data/typechart.js';
-import { t, typeName } from '../i18n.js';
+import { getLang, t, typeName } from '../i18n.js';
+import { pokeName } from '../names.js';
 import { getMaster, masterAvailable, pushWrong, resetMaster, saveMaster } from '../master.js';
 import { poolLabel, whoPool } from '../pool.js';
 import { whoAnswerCorrect, whoCharScore } from '../quiz.js';
@@ -27,6 +28,7 @@ export function startMaster(poolKey, difficulty) {
   if (!all.length) return viewHome();
   const rec = getMaster(poolKey); // localStorage 不可用時也會回一筆空白 rec（純記憶體用）
   // 開始這個池：補首次時間戳、回鍋次數 +1、記下今天。
+  const L = getLang(); rec.lang = L; // 作答語言＝開始練習當下的介面語言
   if (!rec.startedAt) rec.startedAt = Date.now();
   rec.sessions = (rec.sessions || 0) + 1;
   const today = todayKey();
@@ -39,7 +41,7 @@ export function startMaster(poolKey, difficulty) {
   const queue = all.filter((p) => !doneSet.has(p.key)).map((p) => p.key);
   for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [queue[i], queue[j]] = [queue[j], queue[i]]; }
   state.masterState = {
-    poolKey, difficulty, byKey, rec, available, queue,
+    poolKey, difficulty, lang: L, byKey, rec, available, queue,
     total: all.length, doneCount: rec.done.length, current: null, locked: false,
   };
   nextMaster();
@@ -64,7 +66,7 @@ export function viewMaster() {
   const ms = state.masterState;
   if (!ms.current) return viewMasterDone();
   const q = ms.current;
-  const hint = whoHint(q, ms.difficulty);
+  const hint = whoHint(q, ms.difficulty, ms.lang);
   const pct = Math.round((ms.doneCount / ms.total) * 100);
   const node = el(`
     <section class="card">
@@ -86,7 +88,7 @@ export function viewMaster() {
         ${hint ? `<p class="who-hint">${hint}</p>` : ''}
         <div class="code-box who-input">
           <span class="who-label">${esc(t('who.label'))}</span>
-          <input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+          <input type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
                  placeholder="${esc(t('who.placeholder'))}" aria-label="${esc(t('who.prompt'))}" data-who-input />
           <button class="btn btn--accent" data-act="who-submit">${esc(t('who.submit'))}</button>
         </div>
@@ -123,7 +125,7 @@ export function repaintMaster(node) {
   if (submitBtn) submitBtn.disabled = false;
   const fb = node.querySelector('.feedback'); fb.textContent = ''; fb.className = 'feedback';
   const next = node.querySelector('[data-act="next"]'); next.hidden = true; next.onclick = null;
-  loadWhoImage(node, q, whoHint(q, ms.difficulty), { focus: true }); // 等新立繪載好才解鎖、聚焦
+  loadWhoImage(node, q, whoHint(q, ms.difficulty, ms.lang), { focus: true }); // 等新立繪載好才解鎖、聚焦
 }
 
 
@@ -132,13 +134,14 @@ export function answerMaster(typed, node) {
   if (ms.locked) return;
   ms.locked = true;
   const q = ms.current;
-  const right = whoAnswerCorrect(q, typed, ms.difficulty);
+  const right = whoAnswerCorrect(q, typed, ms.difficulty, ms.lang);
+  const shown = pokeName(q, ms.lang);
   node.querySelector('.who-stage')?.classList.add('revealed');
   node.querySelectorAll('.who-input input, .who-input button').forEach((e) => { e.disabled = true; });
   node.querySelector('[data-qbody]').appendChild(
-    el(`<p class="who-answer">${q.mega ? `${esc(q.nameZh)} <span class="mega-tag">MEGA</span>` : esc(q.nameZh)}</p>`));
+    el(`<p class="who-answer">${q.mega ? `${esc(shown)} <span class="mega-tag">MEGA</span>` : esc(shown)}</p>`));
   const fb = node.querySelector('.feedback');
-  fb.textContent = right ? t('who.correct', { name: q.nameZh }) : t('who.wrong', { name: q.nameZh });
+  fb.textContent = right ? t('who.correct', { name: shown }) : t('who.wrong', { name: shown });
   fb.classList.add(right ? 'feedback--good' : 'feedback--bad');
 
   const rec = ms.rec;
@@ -153,7 +156,7 @@ export function answerMaster(typed, node) {
   } else {
     rec.mistakes++;
     rec.attempts[q.key] = (rec.attempts[q.key] || 0) + 1;
-    pushWrong(rec, q.key, typed);
+    pushWrong(rec, q.key, typed, ms.lang);
     rec.curStreak = 0;
     ms.queue.push(q.key); // 答錯：排到後面，之後會再出現（直到答對）
   }
@@ -193,9 +196,11 @@ export function computeMasterFacts(ms) {
 
   // 所有錯字 → 算與正解的接近度（char-score 0..10）。
   const wrongList = [];
-  for (const k in rec.wrongs) {
-    const e = byKey.get(k); if (!e) continue;
-    for (const s of rec.wrongs[k]) wrongList.push({ entry: e, str: s, score: whoCharScore({ nameZh: e.nameZh }, s) });
+  for (const [map, lg] of [[rec.wrongs, 'zh'], [rec.wrongsEn || {}, 'en']]) {
+    for (const k in map) {
+      const e = byKey.get(k); if (!e) continue;
+      for (const s of map[k]) wrongList.push({ entry: e, str: s, lang: lg, score: whoCharScore(e, s, lg) });
+    }
   }
   if (wrongList.length) {
     f.nickname = wrongList.reduce((a, b) => (b.score < a.score ? b : a)); // 最離譜的
@@ -225,7 +230,7 @@ export function viewMasterDone() {
   const heroFrame = `
     <div class="who-frame master-hero" style="--frame-fill:${frameFill(ms.poolKey, f.total)}">
       ${corners}
-      <div class="who-stage revealed"><img class="who-img" alt="${esc(f.hero ? f.hero.nameZh : '')}" src="${esc(f.hero ? f.hero.image : '')}" /></div>
+      <div class="who-stage revealed"><img class="who-img" alt="${esc(f.hero ? pokeName(f.hero) : '')}" src="${esc(f.hero ? f.hero.image : '')}" /></div>
     </div>`;
 
   const stat = (label, val) => `<div class="master-stat"><span class="master-stat-val">${esc(val)}</span><span class="master-stat-label">${esc(label)}</span></div>`;
@@ -246,14 +251,14 @@ export function viewMasterDone() {
     </div>`;
   const mems = [];
   if (f.nemesis) mems.push(memCard('mem-nemesis', t('master.fact.nemesisTitle'), f.nemesis.entry.image,
-    `<strong>${esc(f.nemesis.entry.nameZh)}</strong> ${esc(t('master.fact.nemesis', { n: f.nemesis.n }))}`));
+    `<strong>${esc(pokeName(f.nemesis.entry))}</strong> ${esc(t('master.fact.nemesis', { n: f.nemesis.n }))}`));
   if (f.nickname) mems.push(memCard('mem-nick', t('master.fact.nicknameTitle'), f.nickname.entry.image,
     esc(t('master.fact.nickname', { name: f.nickname.str }))));
   if (f.close) mems.push(memCard('mem-close', t('master.fact.closeTitle'), f.close.entry.image,
-    esc(t('master.fact.close', { typed: f.close.str, name: f.close.entry.nameZh }))));
+    esc(t('master.fact.close', { typed: f.close.str, name: pokeName(f.close.entry, f.close.lang) }))));
 
   const flawlessLine = f.flawlessTypes.length
-    ? `<p class="master-flawless">${esc(t('master.fact.flawless', { types: f.flawlessTypes.join('、') }))}</p>` : '';
+    ? `<p class="master-flawless">${esc(t('master.fact.flawless', { types: f.flawlessTypes.join(t('v.master.listSep')) }))}</p>` : '';
 
   const node = el(`
     <section class="card master-done">

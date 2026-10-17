@@ -6,14 +6,14 @@ import { generateTypeQuiz, generateSpeedQuiz, generateWhoQuiz, DEFAULT_SPEED_DIF
 
 // ── 賽季 / 測驗組裝 ──────────────────────────────────────────────
 export function seasonLabel(key) {
-  return DATA.seasonsData.seasons[key]?.label || key;
+  return DATA.seasonsData.seasons[key] ? t('v.setup.pool.season', { name: key.toUpperCase() }) : key;
 }
 export function seasonKeys() {
   return Object.keys(DATA.seasonsData.seasons);
 }
 export function defaultSeason() {
   const keys = seasonKeys();
-  return keys.includes('m-b') ? 'm-b' : keys[0];
+  return keys[keys.length - 1]; // seasons.json 依時間順序排列，最後一個就是最新賽季
 }
 // 由賽季組出已排序的寶可夢池（穩定排序 → 速度測驗可決定性重現）。
 export function seasonPool(key) {
@@ -27,15 +27,15 @@ export function seasonPool(key) {
 // ── 我是誰：世代/地區池 ─────────────────────────────────────────
 // 池鍵：世代 g1..g9，或賽季鍵（如 m-b，作為「冠軍最新賽季」選項）。
 export const GENERATIONS = [
-  { key: 'g1', cn: '一', min: 1, max: 151, region: '關都' },
-  { key: 'g2', cn: '二', min: 152, max: 251, region: '城都' },
-  { key: 'g3', cn: '三', min: 252, max: 386, region: '豐緣' },
-  { key: 'g4', cn: '四', min: 387, max: 493, region: '神奧' },
-  { key: 'g5', cn: '五', min: 494, max: 649, region: '合眾' },
-  { key: 'g6', cn: '六', min: 650, max: 721, region: '卡洛斯' },
-  { key: 'g7', cn: '七', min: 722, max: 809, region: '阿羅拉' },
-  { key: 'g8', cn: '八', min: 810, max: 905, region: '伽勒爾' },
-  { key: 'g9', cn: '九', min: 906, max: 1025, region: '帕底亞' },
+  { key: 'g1', min: 1, max: 151 },
+  { key: 'g2', min: 152, max: 251 },
+  { key: 'g3', min: 252, max: 386 },
+  { key: 'g4', min: 387, max: 493 },
+  { key: 'g5', min: 494, max: 649 },
+  { key: 'g6', min: 650, max: 721 },
+  { key: 'g7', min: 722, max: 809 },
+  { key: 'g8', min: 810, max: 905 },
+  { key: 'g9', min: 906, max: 1025 },
 ];
 
 // 地區形態歸到「該形態登場的世代/地區」（非本體國家圖鑑世代）：
@@ -74,11 +74,9 @@ export function whoPool(poolKey) {
 }
 export function poolLabel(poolKey) {
   if (!poolKey) return t('builder.poolLabel');
-  if (poolKey === 'all') return '全部世代（混合）';
-  const g = GENERATIONS.find((x) => x.key === poolKey);
-  if (g) return `第${g.cn}世代（${g.region}）`;
-  if (poolKey === 'hisui') return '洗翠地區（傳說 阿爾宙斯）';
-  return `冠軍賽季（${poolKey.toUpperCase()}）`;
+  if (poolKey === 'all') return t('v.setup.pool.all');
+  if (GENERATIONS.some((x) => x.key === poolKey) || poolKey === 'hisui') return t(`v.setup.pool.${poolKey}`);
+  return t('v.setup.pool.champions', { name: poolKey.toUpperCase() });
 }
 
 export function buildQuiz({ mode, season, seed, total, difficulty }) {
@@ -96,11 +94,11 @@ export function quizLabel(mode, season, difficulty = 'all') {
   if (mode === 'doku') return t('quiz.doku.title');
   if (mode === 'speed') {
     const diff = difficulty && difficulty !== 'all' ? ` · ${difficultyLabel(difficulty)}` : '';
-    return `${t('quiz.speed.title')}（${seasonLabel(season)}${diff}）`;
+    return t('v.setup.quizLabel', { title: t('quiz.speed.title'), detail: `${seasonLabel(season)}${diff}` });
   }
   if (mode === 'who') {
     const diff = difficulty ? ` · ${difficultyLabel(difficulty)}` : '';
-    return `${t('quiz.who.title')}（${poolLabel(season)}${diff}）`;
+    return t('v.setup.quizLabel', { title: t('quiz.who.title'), detail: `${poolLabel(season)}${diff}` });
   }
   return t('quiz.type.title');
 }

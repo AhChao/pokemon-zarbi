@@ -1,6 +1,7 @@
 // 聯防：從當前 VGC 雙打 meta 使用率，挑最能補隊伍攻守破洞的人（被 coverage 隊伍總評呼叫）。
 import { TYPE_META, multiplier, singleMultiplier } from '../data/typechart.js';
-import { t } from '../i18n.js';
+import { getLang, t } from '../i18n.js';
+import { pokeName } from '../names.js';
 import { DATA } from '../state.js';
 import { badge, el, esc, typeIcon } from '../ui.js';
 
@@ -46,8 +47,8 @@ export function buildUsageRecommender(defHoles, offHoles) {
     const row = el(`<div class="ct-rec__row">
       <div class="ct-rec__head">
         <span class="ct-rec__rank">#${i + 1}</span>
-        ${img ? `<img class="ct-rec__art" src="${esc(img)}" alt="${esc(c.nameZh)}" loading="lazy" />` : ''}
-        <span class="ct-rec__name">${esc(c.nameZh)}</span>
+        ${img ? `<img class="ct-rec__art" src="${esc(img)}" alt="${esc(pokeName(c))}" loading="lazy" />` : ''}
+        <span class="ct-rec__name">${esc(pokeName(c))}</span>
         <span class="ct-rec__use">${esc(t('chart.tool.team.recUse', { p: (c.usagePct ?? 0).toFixed(1) }))}</span>
         ${dualTag}
       </div>
@@ -59,7 +60,7 @@ export function buildUsageRecommender(defHoles, offHoles) {
     }
     if (s.offFix.length) {
       const items = s.offFix.map((f) =>
-        `<span class="ct-rec__atk">${badge(f.hole)}<span class="ct-rec__via">${esc(t('chart.tool.team.recVia'))}</span><span class="ct-rec__move" style="background:${TYPE_META[f.move.type].color}">${typeIcon(f.move.type)}${esc(f.move.nameZh || f.move.nameEn)}</span></span>`).join('');
+        `<span class="ct-rec__atk">${badge(f.hole)}<span class="ct-rec__via">${esc(t('chart.tool.team.recVia'))}</span><span class="ct-rec__move" style="background:${TYPE_META[f.move.type].color}">${typeIcon(f.move.type)}${esc((getLang() === 'en' ? f.move.nameEn : f.move.nameZh) || f.move.nameEn)}</span></span>`).join('');
       body.insertAdjacentHTML('beforeend',
         `<div class="ct-rec__line"><span class="ct-rec__k ct-rec__k--atk">${esc(t('chart.tool.team.recAtk'))}</span><span class="ct-rec__v">${items}</span></div>`);
     }

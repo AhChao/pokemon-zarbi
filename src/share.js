@@ -8,6 +8,8 @@
 //   total:      題數（10~20）。
 //   score:      一般＝答對題數（0..total）；我是誰按字計分＝百分制 ×100 的整數（0..10000，保留兩位小數）。
 //   difficulty: 速度測驗非 'all' 時、以及我是誰一律附加的難度欄（小寫 a/v/e/n/m/h）；屬性碼不附。
+//   lang:       我是誰一律附加的作答語言欄 Lzh / Len（2 字元以上，和單字元的難度/旗標區分）；
+//               缺欄（舊碼）視為 zh。舊版 client 不認得這欄會把整個碼判無效（已接受）。
 //   flag:       計分制旗標（大寫，與小寫難度碼區分）：C=按字計分（我是誰）、O=全錯全對（通用）。
 //               有旗標時 score 存百分制 ×100 的整數（0..10000）。
 // v1 格式（1 ~ seed ~ total ~ score）仍可解，視為屬性相剋。
@@ -21,6 +23,8 @@ const CODE_TO_DIFF = { a: 'all', v: 'veryeasy', e: 'easy', n: 'normal', m: 'medi
 // 計分旗標（大寫，與小寫難度碼區分）：N=正常計分（對/錯換算 100 分）、C=按字計分（我是誰）。
 // 都不勾＝只算對幾題，不附旗標。
 const FLAG_TO_MODE = { N: 'score100', C: 'charScore' };
+// 作答語言欄（我是誰）：Lzh / Len。
+const LANG_TOKEN = /^L(zh|en)$/;
 
 function b64urlEncode(str) {
   const b64 = typeof btoa === 'function'
@@ -37,10 +41,10 @@ function b64urlDecode(code) {
   return Buffer.from(b64, 'base64').toString('utf8');
 }
 
-// result: { mode, season, seed, total, score, difficulty, charScore, score100 }
+// result: { mode, season, seed, total, score, difficulty, charScore, score100, lang }
 //   score：不計分/正常計分＝答對題數；按字計分＝百分制 ×100 整數。
 //   旗標：N=正常計分（換算 100）、C=按字計分；不計分不附旗標。
-export function encodeResult({ mode = 'type', season = '', seed, total, score, difficulty = 'all', charScore = false, score100 = false }) {
+export function encodeResult({ mode = 'type', season = '', seed, total, score, difficulty = 'all', charScore = false, score100 = false, lang = 'zh' }) {
   if (seed == null || seed === '') throw new Error('seed required');
   const modeCode = MODE_TO_CODE[mode] || 't';
   const seasonField = season || '-';
@@ -50,6 +54,8 @@ export function encodeResult({ mode = 'type', season = '', seed, total, score, d
   // 難度：速度非 'all'、我是誰一律（小寫）。屬性碼不附。
   if (mode === 'speed' && difficulty && difficulty !== 'all') parts.push(DIFF_TO_CODE[difficulty] || 'a');
   else if (mode === 'who') parts.push(DIFF_TO_CODE[difficulty] || 'e');
+  // 作答語言：我是誰一律附（對方的名字是用哪個語言答的，比較時要標示）。
+  if (mode === 'who') parts.push(`L${lang === 'en' ? 'en' : 'zh'}`);
   // 計分旗標（大寫，與小寫難度碼區分）。
   if (useChar) parts.push('C');
   else if (score100) parts.push('N');
@@ -87,7 +93,7 @@ export function decodeResult(code) {
   }
   const parts = payload.split(SEP);
 
-  if (parts[0] === VERSION && parts.length >= 6 && parts.length <= 8) {
+  if (parts[0] === VERSION && parts.length >= 6 && parts.length <= 9) {
     const [, modeCode, seasonField, s, totalStr, scoreStr] = parts;
     const mode = CODE_TO_MODE[modeCode];
     if (!mode) return null;
@@ -98,21 +104,25 @@ export function decodeResult(code) {
     if (!seed) return null;
     if (!Number.isInteger(total) || !Number.isInteger(storedScore) || total <= 0) return null;
     // score 之後 0..2 欄：小寫＝難度、大寫＝計分旗標。
-    let difficulty = 'all', flag = null;
+    let difficulty = 'all', flag = null, lang = null;
     for (const f of parts.slice(6)) {
-      if (FLAG_TO_MODE[f]) { if (flag) return null; flag = f; }
+      const lm = LANG_TOKEN.exec(f);
+      if (lm) { if (lang || mode !== 'who') return null; lang = lm[1]; }
+      else if (FLAG_TO_MODE[f]) { if (flag) return null; flag = f; }
       else { const d = CODE_TO_DIFF[f]; if (!d) return null; difficulty = d; }
     }
+    // 我是誰：缺語言欄（舊碼）視為中文；其他模式不帶語言。
+    const langField = mode === 'who' ? { lang: lang || 'zh' } : {};
     const charScore = flag === 'C';
     const score100 = flag === 'N';
     if (charScore && mode !== 'who') return null;
     if (charScore) {
       if (storedScore < 0 || storedScore > 10000) return null;
-      return { mode, season, seed, total, score: storedScore / 100, difficulty, charScore: true };
+      return { mode, season, seed, total, score: storedScore / 100, difficulty, charScore: true, ...langField };
     }
     if (storedScore < 0 || storedScore > total) return null;
-    if (score100) return { mode, season, seed, total, score: storedScore, difficulty, score100: true };
-    return { mode, season, seed, total, score: storedScore, difficulty };
+    if (score100) return { mode, season, seed, total, score: storedScore, difficulty, score100: true, ...langField };
+    return { mode, season, seed, total, score: storedScore, difficulty, ...langField };
   }
 
   if (parts[0] === 'k2' && parts.length === 4) {

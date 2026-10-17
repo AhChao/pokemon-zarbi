@@ -1,6 +1,7 @@
 // 我是誰出題模式：自選題庫產生分享碼。
 import { gaEvent, go, shareUrlFor } from '../core.js';
-import { t } from '../i18n.js';
+import { getLang, t } from '../i18n.js';
+import { pokeName } from '../names.js';
 import { difficultyLabel } from '../pool.js';
 import { DEFAULT_WHO_DIFFICULTY, WHO_DIFFICULTIES, generateWhoQuizFromKeys, newSeed, normalizeName } from '../quiz.js';
 import { scoreModesFor } from '../score.js';
@@ -63,7 +64,7 @@ export function viewWhoBuilder() {
       <div class="doku-share" data-share hidden>
         <p class="label">${esc(t('builder.yourCode'))}</p>
         <div class="code-box">
-          <input type="text" readonly aria-label="分享連結" data-share-url />
+          <input type="text" readonly aria-label="${esc(t('v.builder.shareLinkLabel'))}" data-share-url />
           <button class="btn btn--accent" data-act="copy">${esc(t('result.copy'))}</button>
         </div>
         <p class="muted" data-share-code></p>
@@ -85,7 +86,7 @@ export function viewWhoBuilder() {
     bs.selected.forEach((k) => {
       const p = byKey.get(k);
       if (!p) return;
-      const chip = el(`<button class="builder-chip" type="button" title="${esc(p.nameZh)}"><img alt="" loading="lazy" /><span>${esc(p.nameZh)}</span><span class="builder-chip-x">${uiIcon('close')}</span></button>`);
+      const chip = el(`<button class="builder-chip" type="button" title="${esc(pokeName(p))}"><img alt="" loading="lazy" /><span>${esc(pokeName(p))}</span><span class="builder-chip-x">${uiIcon('close')}</span></button>`);
       const im = chip.querySelector('img'); im.src = p.image; im.onerror = () => { im.style.visibility = 'hidden'; };
       chip.onclick = () => { bs.selected = bs.selected.filter((x) => x !== k); renderSelected(); renderDex(); updateMake(); };
       selWrap.appendChild(chip);
@@ -99,7 +100,7 @@ export function viewWhoBuilder() {
     const sel = new Set(bs.selected);
     list.forEach((p) => {
       const on = sel.has(p.key);
-      const cellb = el(`<button class="builder-cell${on ? ' builder-cell--on' : ''}" type="button" title="${esc(p.nameZh)}"><img alt="" loading="lazy" /><span class="builder-cell-name">${esc(p.nameZh)}</span></button>`);
+      const cellb = el(`<button class="builder-cell${on ? ' builder-cell--on' : ''}" type="button" title="${esc(pokeName(p))}"><img alt="" loading="lazy" /><span class="builder-cell-name">${esc(pokeName(p))}</span></button>`);
       const im = cellb.querySelector('img'); im.src = p.image; im.onerror = () => { im.style.visibility = 'hidden'; };
       cellb.onclick = () => {
         if (sel.has(p.key)) {
@@ -188,7 +189,7 @@ export function startCustomWho(decoded) {
   let quiz;
   try { quiz = generateWhoQuizFromKeys(decoded.seed, pool, decoded.difficulty); }
   catch (e) { console.error(e); return viewHome(); }
-  state.session = { quiz, answers: [], index: 0, locked: false, challenge: null, saved: false, meta: { mode: 'who', season: '', difficulty: decoded.difficulty, count: quiz.count, scoreMode: decoded.scoreMode } };
+  state.session = { quiz, answers: [], index: 0, locked: false, challenge: null, saved: false, meta: { mode: 'who', season: '', difficulty: decoded.difficulty, count: quiz.count, scoreMode: decoded.scoreMode, lang: getLang() } };
   prefetchImages(quiz.questions.map((q) => q.image)); // 背景預載自訂題庫立繪
   go('#/quiz');
 }

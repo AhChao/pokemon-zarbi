@@ -1,0 +1,16 @@
+export default {
+  'v.doku.region.g1': 'Kanto',
+  'v.doku.region.g2': 'Johto',
+  'v.doku.region.g3': 'Hoenn',
+  'v.doku.region.g4': 'Sinnoh',
+  'v.doku.region.g5': 'Unova',
+  'v.doku.region.g6': 'Kalos',
+  'v.doku.region.g7': 'Alola',
+  'v.doku.region.g8': 'Galar',
+  'v.doku.region.g9': 'Paldea',
+  'v.doku.cat.mono': 'Single type',
+  'v.doku.cat.mega': 'Mega',
+  'v.doku.cat.namelen': '{n}-character Chinese name',
+  'v.doku.shareLinkAria': 'Share link',
+  'v.doku.closeAria': 'Close',
+};

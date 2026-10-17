@@ -18,7 +18,7 @@ export function viewChart() {
             <div class="type-grid" data-grid="atk"></div>
           </div>
           <div>
-            <p class="label">${esc(t('chart.defense'))}（1～2 個）</p>
+            <p class="label">${esc(t('chart.defense') + t('v.chart.defPick'))}</p>
             <div class="type-grid" data-grid="def"></div>
           </div>
         </div>
@@ -27,7 +27,7 @@ export function viewChart() {
       </div>
 
       <div class="card">
-        <h2>完整相剋表</h2>
+        <h2>${esc(t('v.chart.fullTitle'))}</h2>
         <p class="muted">${esc(t('chart.gridHint'))}</p>
         <div class="table-wrap"></div>
       </div>
@@ -77,14 +77,15 @@ export function viewChart() {
 
 
 export function buildChartTable() {
+  const abbr = (n) => Array.from(n).slice(0, Number(t('v.chart.abbrLen')) || 1).join('');
   const cls = (m) => m === 0 ? 'm0' : m === 0.5 ? 'm05' : m === 2 ? 'm2' : 'm1';
-  let head = '<tr><th style="background:var(--c-muted)" title="攻↓ 防→">↘</th>';
-  for (const d of TYPES) head += `<th style="background:${TYPE_META[d].color}" title="${esc(typeName(d))}">${esc(typeName(d)[0])}</th>`;
+  let head = `<tr><th style="background:var(--c-muted)" title="${esc(t('v.chart.cornerTip'))}">↘</th>`;
+  for (const d of TYPES) head += `<th style="background:${TYPE_META[d].color}" title="${esc(typeName(d))}">${esc(abbr(typeName(d)))}</th>`;
   head += '</tr>';
 
   let rows = '';
   for (const a of TYPES) {
-    rows += `<tr><th style="background:${TYPE_META[a].color}" title="${esc(typeName(a))}">${esc(typeName(a)[0])}</th>`;
+    rows += `<tr><th style="background:${TYPE_META[a].color}" title="${esc(typeName(a))}">${esc(abbr(typeName(a)))}</th>`;
     for (const d of TYPES) {
       const m = multiplier(a, [d]);
       rows += `<td class="${cls(m)}" title="${esc(typeName(a))}→${esc(typeName(d))} ${formatMultiplier(m)}">${m === 1 ? '' : formatMultiplier(m).replace('×', '')}</td>`;

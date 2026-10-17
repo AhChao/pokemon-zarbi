@@ -51,30 +51,30 @@ test('數獨成績碼 round-trip（season 用 -、total 固定 9）', () => {
 
 test('我是誰成績碼 round-trip（池鍵 + 難度一律附第 7 欄）', () => {
   for (const [season, difficulty] of [['g1', 'veryeasy'], ['g1', 'easy'], ['g9', 'normal'], ['m-b', 'hard']]) {
-    const code = encodeResult({ mode: 'who', season, seed: 'wseed', total: 10, score: 6, difficulty });
+    const code = encodeResult({ mode: 'who', season, seed: 'wseed', total: 10, score: 6, difficulty, lang: 'zh' });
     assert.deepEqual(decodeResult(code),
-      { mode: 'who', season, seed: 'wseed', total: 10, score: 6, difficulty });
+      { mode: 'who', season, seed: 'wseed', total: 10, score: 6, difficulty, lang: 'zh' });
   }
 });
 
 test('我是誰按字計分成績碼 round-trip（百分制、保留兩位小數、第 8 欄旗標）', () => {
   for (const score of [87.5, 66.67, 100, 0, 12.34]) {
-    const code = encodeResult({ mode: 'who', season: 'g1', seed: 'cs', total: 15, score, difficulty: 'easy', charScore: true });
+    const code = encodeResult({ mode: 'who', season: 'g1', seed: 'cs', total: 15, score, difficulty: 'easy', charScore: true, lang: 'zh' });
     assert.deepEqual(decodeResult(code),
-      { mode: 'who', season: 'g1', seed: 'cs', total: 15, score, difficulty: 'easy', charScore: true });
+      { mode: 'who', season: 'g1', seed: 'cs', total: 15, score, difficulty: 'easy', charScore: true, lang: 'zh' });
   }
 });
 
 test('計分方式三態 round-trip（不計分／正常 N／按字 C）', () => {
   // 不計分：無旗標，score=答對題數
   const a = decodeResult(encodeResult({ mode: 'who', season: 'g1', seed: 'a', total: 12, score: 8, difficulty: 'easy' }));
-  assert.deepEqual(a, { mode: 'who', season: 'g1', seed: 'a', total: 12, score: 8, difficulty: 'easy' });
+  assert.deepEqual(a, { mode: 'who', season: 'g1', seed: 'a', total: 12, score: 8, difficulty: 'easy', lang: 'zh' });
   // 正常計分：旗標 N，score 仍為答對題數
   const n = decodeResult(encodeResult({ mode: 'type', seed: 'b', total: 10, score: 7, score100: true }));
   assert.deepEqual(n, { mode: 'type', season: '', seed: 'b', total: 10, score: 7, difficulty: 'all', score100: true });
   // 按字計分：旗標 C，score 為百分制
   const c = decodeResult(encodeResult({ mode: 'who', season: 'g1', seed: 'c', total: 10, score: 87.5, difficulty: 'easy', charScore: true }));
-  assert.deepEqual(c, { mode: 'who', season: 'g1', seed: 'c', total: 10, score: 87.5, difficulty: 'easy', charScore: true });
+  assert.deepEqual(c, { mode: 'who', season: 'g1', seed: 'c', total: 10, score: 87.5, difficulty: 'easy', charScore: true, lang: 'zh' });
 });
 
 test('題數 10～20 成績碼 round-trip', () => {
@@ -136,4 +136,26 @@ test('分數超出範圍視為無效', () => {
 test('共玩碼 score=0 合法', () => {
   const code = encodeResult({ mode: 'speed', season: 'm-b', seed: 's', total: 10, score: 0 });
   assert.deepEqual(decodeResult(code), { mode: 'speed', season: 'm-b', seed: 's', total: 10, score: 0, difficulty: 'all' });
+});
+
+// ── 作答語言欄（Lzh / Len）：我是誰一律附；缺欄（舊碼）視為 zh ─────────────────
+const rawCode = (payload) => Buffer.from(payload, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+test('我是誰成績碼：英文作答 round-trip（含按字計分旗標）', () => {
+  const a = decodeResult(encodeResult({ mode: 'who', season: 'g1', seed: 'l1', total: 10, score: 7, difficulty: 'easy', lang: 'en' }));
+  assert.deepEqual(a, { mode: 'who', season: 'g1', seed: 'l1', total: 10, score: 7, difficulty: 'easy', lang: 'en' });
+  const c = decodeResult(encodeResult({ mode: 'who', season: 'g1', seed: 'l2', total: 10, score: 87.5, difficulty: 'hard', charScore: true, lang: 'en' }));
+  assert.deepEqual(c, { mode: 'who', season: 'g1', seed: 'l2', total: 10, score: 87.5, difficulty: 'hard', charScore: true, lang: 'en' });
+});
+
+test('舊碼（我是誰、沒有語言欄）解成 zh', () => {
+  assert.deepEqual(decodeResult(rawCode('2~w~g1~oldseed~10~6~e')),
+    { mode: 'who', season: 'g1', seed: 'oldseed', total: 10, score: 6, difficulty: 'easy', lang: 'zh' });
+});
+
+test('語言欄：非我是誰、重複、未知語言一律無效；非我是誰的碼不帶 lang', () => {
+  assert.equal(decodeResult(rawCode('2~t~-~s~10~5~Len')), null);
+  assert.equal(decodeResult(rawCode('2~w~g1~s~10~6~e~Len~Lzh')), null);
+  assert.equal(decodeResult(rawCode('2~w~g1~s~10~6~e~Lfr')), null);
+  assert.equal('lang' in decodeResult(encodeResult({ mode: 'type', seed: 'x', total: 10, score: 5 })), false);
 });

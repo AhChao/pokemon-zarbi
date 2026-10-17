@@ -5,14 +5,16 @@
 // 分享連結（帶成績碼）：給朋友開同一份題目。
 export const shareUrlFor = (code) => `${location.origin}${location.pathname}?c=${code}`;
 
+import { t, onLangChange, tIn } from './i18n.js';
+
 // 相對時間文字。
 export function relTime(ts) {
   const diff = Date.now() - ts;
   const min = Math.floor(diff / 60000);
-  if (min < 1) return '剛剛';
-  if (min < 60) return `${min} 分鐘前`;
+  if (min < 1) return t('v.shell.time.now');
+  if (min < 60) return t('v.shell.time.min', { n: min });
   const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr} 小時前`;
+  if (hr < 24) return t('v.shell.time.hr', { n: hr });
   const d = new Date(ts);
   return `${d.getMonth() + 1}/${d.getDate()}`;
 }
@@ -26,7 +28,7 @@ const THEME_SVG = {
   dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="currentColor"/></svg>',
   system: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.6" ry="8.5"/><line x1="3.5" y1="12" x2="20.5" y2="12"/><line x1="5.2" y1="7" x2="18.8" y2="7"/><line x1="5.2" y1="17" x2="18.8" y2="17"/></g></svg>',
 };
-const THEME_LABEL = { system: '主題：瀏覽器預設', light: '主題：亮色', dark: '主題：暗色' };
+const themeLabel = (pref) => t(`v.shell.theme.${pref}`);
 
 function readThemePref() {
   try { return localStorage.getItem(THEME_KEY) || 'system'; } catch { return 'system'; }
@@ -42,8 +44,9 @@ export function initTheme() {
   const btn = document.querySelector('[data-theme-toggle]');
   if (!btn) return;
   let pref = readThemePref();
-  const paint = () => { btn.innerHTML = THEME_SVG[pref]; btn.setAttribute('aria-label', THEME_LABEL[pref]); btn.title = THEME_LABEL[pref]; };
+  const paint = () => { btn.innerHTML = THEME_SVG[pref]; btn.setAttribute('aria-label', themeLabel(pref)); btn.title = themeLabel(pref); };
   applyTheme(pref); paint();
+  onLangChange(paint); // 切換語言後標籤跟著換
   btn.onclick = () => {
     pref = THEME_ORDER[(THEME_ORDER.indexOf(pref) + 1) % THEME_ORDER.length];
     try { localStorage.setItem(THEME_KEY, pref); } catch { /* 存不了就只在本次有效 */ }
@@ -79,13 +82,13 @@ export function rerender() { _renderer(); }
 export function gaEvent(name, params) {
   try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch { /* 略過 */ }
 }
-const SCREEN_TITLE = {
-  '/': '分流首頁', '/q': '快問快答首頁', '/tools': '寶冠軍工具箱',
-  '/setup': '準備', '/quiz': '測驗中', '/result': '成績',
-  '/doku-setup': '數獨準備', '/doku': '數獨', '/master': '寶可夢大師', '/who-builder': '我是誰出題',
-  '/chart': '相剋表', '/coverage': '聯防小工具', '/speedline': '速度線表', '/dex': '圖鑑', '/history': '歷史',
-  '/challenge': '挑戰戰帖',
+const SCREEN_KEY = {
+  '/': 'home', '/q': 'quizHome', '/tools': 'tools', '/setup': 'setup', '/quiz': 'quiz', '/result': 'result',
+  '/doku-setup': 'dokuSetup', '/doku': 'doku', '/master': 'master', '/who-builder': 'builder',
+  '/chart': 'chart', '/coverage': 'coverage', '/speedline': 'speedline', '/dex': 'dex', '/history': 'history',
+  '/challenge': 'challenge',
 };
+const screenTitle = (path) => (SCREEN_KEY[path] ? tIn('zh', `v.shell.screen.${SCREEN_KEY[path]}`) : path); // GA 報表固定中文標題，不隨介面語言分裂
 let gaLastPath = null;
 // 送虛擬 page_view。把路由放進 page_location 的「真實路徑」（GA4 會砍掉 #fragment、也不認 page_path），
 // 預設「網頁和畫面」報表才會逐畫面分開。forcePath 用於 hash 無法表達的畫面（如戰帖）。
@@ -95,5 +98,5 @@ export function gaPageView(forcePath) {
   gaLastPath = path;
   const base = `${location.origin}${location.pathname}`.replace(/index\.html$/, '').replace(/\/$/, '');
   const page_location = path === '/' ? `${base}/` : `${base}${path}`;
-  gaEvent('page_view', { page_title: SCREEN_TITLE[path] || path, page_location });
+  gaEvent('page_view', { page_title: screenTitle(path), page_location });
 }

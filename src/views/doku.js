@@ -2,7 +2,8 @@
 import { gaEvent, go, shareUrlFor } from '../core.js';
 import { openDokuPicker, openDokuTextInput, cellEntries } from './doku-picker.js';
 import { PICK_RESULT_LIMIT, cellSatisfied, generateDoku } from '../doku.js';
-import { t, typeName } from '../i18n.js';
+import { t } from '../i18n.js';
+import { pokeName } from '../names.js';
 import { newSeed, normalizeName } from '../quiz.js';
 import { encodeDokuTrap, encodeResult } from '../share.js';
 import { DATA, state } from '../state.js';
@@ -42,7 +43,7 @@ export function viewDoku() {
         <div class="doku-share" data-share hidden>
           <p class="label" data-share-label></p>
           <div class="code-box">
-            <input type="text" readonly aria-label="分享連結" data-share-url />
+            <input type="text" readonly aria-label="${esc(t('v.doku.shareLinkAria'))}" data-share-url />
             <button class="btn btn--accent" data-act="copy-doku">${esc(t('result.copy'))}</button>
           </div>
           <p class="muted" data-share-code></p>
@@ -79,7 +80,7 @@ export function viewDoku() {
       <span class="doku-ref-ans">
         <span class="doku-ref-label">${esc(t('doku.refLabel'))}</span>
         <img class="doku-ref-img" alt="" src="${esc(ref.canonicalImage)}" />
-        <span class="doku-ref-name">${esc(ref.canonicalName)}</span>
+        <span class="doku-ref-name">${esc(pokeName({ nameZh: ref.canonicalName, nameEn: ref.canonicalNameEn }))}</span>
       </span>` : '';
     if (!pick) {
       const cell = el(`<button class="doku-cell doku-cell--empty" data-cell="${idx}" aria-label="${esc(t('doku.cellEmpty'))}">${refStrip}</button>`);
@@ -90,7 +91,7 @@ export function viewDoku() {
     // #2 無提示：查無對應寶可夢時顯示使用者打的字，而非立繪縮圖。
     const main = pick.typed
       ? `<span class="doku-cell-name doku-cell-name--typed">${esc(pick.name)}</span>`
-      : `<img class="doku-thumb" alt="${esc(pick.name)}" /><span class="doku-cell-name">${esc(pick.name)}${pick.mega ? ' <span class="mega-tag">MEGA</span>' : ''}</span>`;
+      : `<img class="doku-thumb" alt="${esc(pokeName(pick))}" /><span class="doku-cell-name">${esc(pokeName(pick))}${pick.mega ? ' <span class="mega-tag">MEGA</span>' : ''}</span>`;
     const cell = el(`<div class="doku-cell doku-cell--${tone}${isAuthor ? ' doku-cell--editable' : ''}">${main}${refStrip}</div>`);
     const img = cell.querySelector('.doku-thumb');
     if (img) { img.src = pick.image; img.onerror = () => { img.style.visibility = 'hidden'; }; }
@@ -184,7 +185,7 @@ export function viewDoku() {
         const pool = cands.length ? cands : cellEntries(i);
         const pick = pool[Math.floor(Math.random() * pool.length)];
         used.add(pick.ndex);
-        return { key: pick.key, ndex: pick.ndex, name: pick.nameZh, image: pick.image, mega: !!pick.mega, correct: true, byReveal: true };
+        return { key: pick.key, ndex: pick.ndex, name: pick.nameZh, nameZh: pick.nameZh, nameEn: pick.nameEn, image: pick.image, mega: !!pick.mega, correct: true, byReveal: true };
       });
     } else {
       state.dokuState.revealed = true;     // 一般練習：顯示參考答案（不蓋掉原本填的）

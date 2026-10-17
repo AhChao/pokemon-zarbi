@@ -3,6 +3,7 @@
 
 import { TYPES, multiplier } from './data/typechart.js';
 import { hashSeed, makeRng, makeRandom } from './rng.js';
+import { normalizeNameEn, regionPrefixFor, targetName, normLang } from './who-lang.js';
 
 export const DEFAULT_QUESTION_COUNT = 10;
 export const MIN_QUESTION_COUNT = 10;
@@ -162,35 +163,39 @@ export function normalizeName(s) {
     .replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
     .replace(/　/g, ' ') // 全形空白
     .replace(/[Ⅰ-ⅻ]/g, (c) => ROMAN_NUM[c] || c) // 羅馬數字 → 阿拉伯數字
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // 折疊重音（Flabébé→flabebe）
     .toLowerCase()
     .replace(NAME_PUNCT, '') // 略過中黑點／括號／點／撇號等符號
     .replace(/\s+/g, ''); // 空白不計入比對
 }
 
-// 地區形態中文前綴（依 key 後綴判定）：提示難度下打不打地區名都算對。
-const REGION_FORM_PREFIX = { '-alola': '阿羅拉', '-galar': '伽勒爾', '-hisui': '洗翠', '-paldea': '帕底亞' };
 // 會露出「第一個字」提示的難度；此時地區形態可省略地區名。
 const WHO_HINT_DIFFICULTIES = new Set(['veryeasy', 'easy']);
 
-// 取「去地區前綴」的本體名（阿羅拉九尾 → 九尾）；非地區形態回 null。
-export function whoBaseName(q) {
-  const n = q.nameZh || '', key = q.key || '';
-  for (const tag in REGION_FORM_PREFIX) {
-    const pre = REGION_FORM_PREFIX[tag];
-    if (key.includes(tag) && n.startsWith(pre)) return n.slice(pre.length);
-  }
-  return null;
+// 依作答語言選正規化：英文走 normalizeNameEn，中文走 normalizeName。
+export function normalizeFor(s, lang) {
+  return normLang(lang) === 'en' ? normalizeNameEn(s) : normalizeName(s);
 }
 
-// 我是誰計分：只比中文名（正規化後）。不收 Pokémon 英文名。
+// 取「去地區前綴」的本體名（阿羅拉九尾 → 九尾、Alolan Vulpix → Vulpix）；非地區形態回 null。
+// 沒有地區前綴、但名字結尾帶限定詞（愛管侍（雄性）、Toxtricity (Low Key)）時，回去掉限定詞的本體名。
+export function whoBaseName(q, lang = 'zh') {
+  const pre = regionPrefixFor(q, lang);
+  const name = targetName(q, lang);
+  if (pre) return name.slice(pre.length).trim();
+  const m = /^(.*\S)\s*[（(][^）)]+[）)]$/.exec(name);
+  return m ? m[1] : null;
+}
+
+// 我是誰計分：只比「作答語言」的名字（正規化後），中文作答比 nameZh、英文作答比 nameEn。
 // 提示難度（veryeasy/easy）：地區形態打不打地區名都算對；其他難度需完整名。
-export function whoAnswerCorrect(q, typed, difficulty) {
-  const t = normalizeName(typed);
+export function whoAnswerCorrect(q, typed, difficulty, lang = 'zh') {
+  const t = normalizeFor(typed, lang);
   if (!t) return false;
-  if (t === normalizeName(q.nameZh)) return true;
+  if (t === normalizeFor(targetName(q, lang), lang)) return true;
   if (WHO_HINT_DIFFICULTIES.has(difficulty)) {
-    const base = whoBaseName(q);
-    if (base && t === normalizeName(base)) return true;
+    const base = whoBaseName(q, lang);
+    if (base && t === normalizeFor(base, lang)) return true;
   }
   return false;
 }
@@ -215,12 +220,12 @@ export function speedLines(base) {
 // 按字計分（我是誰）：每隻滿分 10，每字 10/名字長度。輸入字元依序對到正解名字
 // （子序列：對的字之間可跳過沒打的字），算對幾字得幾分；該題下限 0 分。回傳 0..10。
 // 名字先正規化（全形→半形、小寫、去空白）再逐字比，故 3D龍/3d龍 同分。
-export function whoCharScore(q, typed) {
-  const target = Array.from(normalizeName(q.nameZh));
+export function whoCharScore(q, typed, lang = 'zh') {
+  const target = Array.from(normalizeFor(targetName(q, lang), lang));
   if (target.length === 0) return 0;
   const per = 10 / target.length;
   let pt = 0, matched = 0;
-  for (const ch of Array.from(normalizeName(typed))) {
+  for (const ch of Array.from(normalizeFor(typed, lang))) {
     let found = -1;
     for (let j = pt; j < target.length; j++) { if (target[j] === ch) { found = j; break; } }
     if (found >= 0) { matched++; pt = found + 1; }
@@ -229,15 +234,15 @@ export function whoCharScore(q, typed) {
 }
 
 // 整份按字計分（我是誰）：各題 whoCharScore 加總，範圍 0..題數×10。
-export function scoreQuizChar(quiz, answers) {
-  return quiz.questions.reduce((s, q, i) => s + whoCharScore(q, answers[i]), 0);
+export function scoreQuizChar(quiz, answers, lang = quiz.lang || 'zh') {
+  return quiz.questions.reduce((s, q, i) => s + whoCharScore(q, answers[i], lang), 0);
 }
 
 // 計分：選擇題比對選項索引；我是誰比對輸入文字。
-export function scoreQuiz(quiz, answers) {
+export function scoreQuiz(quiz, answers, lang = quiz.lang || 'zh') {
   let correct = 0;
   quiz.questions.forEach((q, i) => {
-    if (q.mode === 'who') { if (whoAnswerCorrect(q, answers[i], quiz.difficulty)) correct++; }
+    if (q.mode === 'who') { if (whoAnswerCorrect(q, answers[i], quiz.difficulty, lang)) correct++; }
     else if (answers[i] === q.correctIndex) correct++;
   });
   return correct;

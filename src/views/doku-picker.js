@@ -1,6 +1,7 @@
 // 寶可夢數獨：填格用的搜尋彈窗（提示清單）與純打字輸入，含候選計算 cellEntries。
 import { PICK_RESULT_LIMIT, cellSatisfied } from '../doku.js';
-import { t, typeName } from '../i18n.js';
+import { getLang, t, typeName } from '../i18n.js';
+import { pokeName } from '../names.js';
 import { normalizeName } from '../quiz.js';
 import { DATA, state } from '../state.js';
 import { el, esc, uiIcon } from '../ui.js';
@@ -28,7 +29,7 @@ export function openDokuPicker(idx, onPicked, pit = null) {
       <div class="modal-panel">
         <div class="modal-head">
           <span class="doku-cond">${esc(condText(rowCat))}<span class="doku-cond-plus">＋</span>${esc(condText(colCat))}</span>
-          <button class="modal-close" data-act="close" aria-label="關閉">${uiIcon('close')}</button>
+          <button class="modal-close" data-act="close" aria-label="${esc(t('v.doku.closeAria'))}">${uiIcon('close')}</button>
         </div>
         <div class="code-box">
           <input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"
@@ -53,9 +54,9 @@ export function openDokuPicker(idx, onPicked, pit = null) {
   };
 
   const choose = (p) => {
-    if (usedNdex.has(p.ndex)) { msg.textContent = t('doku.usedAlready', { name: p.nameZh }); msg.hidden = false; return; }
+    if (usedNdex.has(p.ndex)) { msg.textContent = t('doku.usedAlready', { name: pokeName(p) }); msg.hidden = false; return; }
     state.dokuState.picks[idx] = {
-      key: p.key, ndex: p.ndex, name: p.nameZh, image: p.image, mega: !!p.mega,
+      key: p.key, ndex: p.ndex, name: p.nameZh, nameZh: p.nameZh, nameEn: p.nameEn, image: p.image, mega: !!p.mega,
       correct: cellSatisfied(p, rowCat, colCat),
     };
     close();
@@ -86,8 +87,8 @@ export function openDokuPicker(idx, onPicked, pit = null) {
       const row = el(`
         <button class="doku-result" type="button">
           <img class="doku-result-img" alt="" loading="lazy" />
-          <span class="doku-result-name">${esc(p.nameZh)}${p.mega ? ' <span class="mega-tag">MEGA</span>' : ''}</span>
-          <span class="doku-result-en">${esc(p.nameEn)}</span>
+          <span class="doku-result-name">${esc(pokeName(p))}${p.mega ? ' <span class="mega-tag">MEGA</span>' : ''}</span>
+          <span class="doku-result-en">${esc(pokeName(p, getLang() === 'en' ? 'zh' : 'en'))}</span>
         </button>`);
       const im = row.querySelector('img');
       im.src = p.image; im.onerror = () => { im.style.visibility = 'hidden'; };
@@ -139,7 +140,7 @@ export function openDokuTextInput(idx, onPicked, pit = null) {
       <div class="modal-panel">
         <div class="modal-head">
           <span class="doku-cond">${esc(condText(rowCat))}<span class="doku-cond-plus">＋</span>${esc(condText(colCat))}</span>
-          <button class="modal-close" data-act="close" aria-label="關閉">${uiIcon('close')}</button>
+          <button class="modal-close" data-act="close" aria-label="${esc(t('v.doku.closeAria'))}">${uiIcon('close')}</button>
         </div>
         <div class="code-box">
           <input type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"
@@ -166,9 +167,9 @@ export function openDokuTextInput(idx, onPicked, pit = null) {
     const norm = normalizeName(raw);
     const match = entries.find((p) => normalizeName(p.nameZh) === norm || normalizeName(p.nameEn) === norm);
     if (match) {
-      if (pit && match.key === pit) { msg.textContent = t('doku.trap.isPit', { name: match.nameZh }); msg.hidden = false; return; }
-      if (usedNdex.has(match.ndex)) { msg.textContent = t('doku.usedAlready', { name: match.nameZh }); msg.hidden = false; return; }
-      state.dokuState.picks[idx] = { key: match.key, ndex: match.ndex, name: match.nameZh, image: match.image, mega: !!match.mega, correct: cellSatisfied(match, rowCat, colCat) };
+      if (pit && match.key === pit) { msg.textContent = t('doku.trap.isPit', { name: pokeName(match) }); msg.hidden = false; return; }
+      if (usedNdex.has(match.ndex)) { msg.textContent = t('doku.usedAlready', { name: pokeName(match) }); msg.hidden = false; return; }
+      state.dokuState.picks[idx] = { key: match.key, ndex: match.ndex, name: match.nameZh, nameZh: match.nameZh, nameEn: match.nameEn, image: match.image, mega: !!match.mega, correct: cellSatisfied(match, rowCat, colCat) };
     } else {
       // 查無這隻：照規格在格子顯示使用者打的字（非立繪），視為未答對。
       state.dokuState.picks[idx] = { key: null, ndex: null, name: raw, image: null, mega: false, correct: false, typed: true };

@@ -3,6 +3,7 @@ import { decodeResult } from './share.js';
 import { state, DATA } from './state.js';
 import { initTheme, setTopbarVar, setRenderer, go, gaEvent, gaPageView } from './core.js';
 import { t } from './i18n.js';
+import { initLang } from './lang-ui.js';
 import { el, esc, uiIcon, unownLogo, setView, appEl } from './ui.js';
 import { viewHome } from './views/home.js';
 import { viewSetup } from './views/setup.js';
@@ -26,7 +27,7 @@ const ROUTE_QUIZ_HOME = '#/q';
 const ROUTE_TOOLS_HOME = '#/tools';
 const TOOL_ROUTES = new Set(['#/chart', '#/coverage', '#/speedline', '#/dex']);
 const SECTION_HOME = { mother: '#/', quiz: ROUTE_QUIZ_HOME, tools: ROUTE_TOOLS_HOME };
-const BRAND_NAME = { mother: 'Zarbi', quiz: '寶可夢快問快答', tools: '寶冠軍工具箱' };
+const brandName = (sec) => (sec === 'mother' ? 'Zarbi' : t(`v.shell.brand.${sec}`));
 
 function sectionOf(hash) {
   if (!hash || hash === '#/') return 'mother';
@@ -40,7 +41,7 @@ let toolReferrer = ROUTE_TOOLS_HOME;
 // 依當前 section 更新左上品牌名（母頁 Zarbi、快問快答內頁、工具箱內頁各自名）。
 function paintBrand() {
   const nameEl = document.querySelector('.brand__name');
-  if (nameEl) nameEl.textContent = BRAND_NAME[sectionOf(location.hash)];
+  if (nameEl) nameEl.textContent = brandName(sectionOf(location.hash));
 }
 
 // 母頁：最外層分流，左工具箱、右快問快答。
@@ -51,17 +52,17 @@ function viewMother() {
         <span class="mother-logo">${unownLogo()}</span>
         <h1>Zarbi</h1>
       </div>
-      <p class="lead">選一個入口開始。</p>
+      <p class="lead">${esc(t('v.shell.mother.lead'))}</p>
       <div class="mother-grid">
         <button class="mother-card" data-nav="tools">
           <span class="mother-card__icon">${uiIcon('search')}</span>
-          <span class="mother-card__title">寶冠軍工具箱</span>
-          <span class="mother-card__desc">相剋表、聯防小工具、速度線表、圖鑑</span>
+          <span class="mother-card__title">${esc(t('v.shell.brand.tools'))}</span>
+          <span class="mother-card__desc">${esc(t('v.shell.mother.toolsDesc'))}</span>
         </button>
         <button class="mother-card" data-nav="q">
           <span class="mother-card__icon">${uiIcon('who')}</span>
-          <span class="mother-card__title">寶可夢快問快答</span>
-          <span class="mother-card__desc">屬性相剋、速度、我是誰、數獨等隨機測驗</span>
+          <span class="mother-card__title">${esc(t('v.shell.brand.quiz'))}</span>
+          <span class="mother-card__desc">${esc(t('v.shell.mother.quizDesc'))}</span>
         </button>
       </div>
     </section>`);
@@ -71,15 +72,15 @@ function viewMother() {
 // 寶冠軍工具箱：集中入口，連到既有工具頁（複製入口即可，不動工具本身）。
 function viewTools() {
   const tools = [
-    { nav: 'chart', icon: 'shield', title: t('chart.title'), desc: '查任意攻防屬性的傷害倍率，附完整相剋表' },
-    { nav: 'coverage', icon: 'swords', title: t('chart.tool.title'), desc: '把屬性或隊伍當整體，評估攻守覆蓋與漏洞' },
-    { nav: 'speedline', icon: 'bolt', title: t('speedline.title'), desc: '依賽季列出各速度種族值在 50 級的實數值' },
-    { nav: 'dex', icon: 'search', title: t('dex.title'), desc: '依世代／賽制瀏覽寶可夢立繪與名字' },
+    { nav: 'chart', icon: 'shield', title: t('chart.title'), desc: t('v.shell.tools.chart') },
+    { nav: 'coverage', icon: 'swords', title: t('chart.tool.title'), desc: t('v.shell.tools.coverage') },
+    { nav: 'speedline', icon: 'bolt', title: t('speedline.title'), desc: t('v.shell.tools.speedline') },
+    { nav: 'dex', icon: 'search', title: t('dex.title'), desc: t('v.shell.tools.dex') },
   ];
   const node = el(`
     <section class="card">
-      <h1>寶冠軍工具箱</h1>
-      <p class="lead">查表與分析小工具，不計分、隨時用。</p>
+      <h1>${esc(t('v.shell.brand.tools'))}</h1>
+      <p class="lead">${esc(t('v.shell.tools.lead'))}</p>
       ${tools.map((x) => `
         <button class="quiz-card" data-nav="${x.nav}">
           <span class="quiz-card__emoji" aria-hidden="true">${uiIcon(x.icon)}</span>
@@ -94,7 +95,11 @@ function viewTools() {
   setView(node);
 }
 
+// 目前顯示中的戰帖（?c= 進站後網址參數已清掉）；換語言重繪時要停在戰帖，不能掉回首頁。
+let shownChallenge = null;
+
 function render() {
+  shownChallenge = null;
   paintBrand(); // 任何畫面（含 ?c= 戰帖早返回）都先校正左上品牌名
   appEl.classList.remove('app--wide'); // 預設窄版；需要寬版的頁面（速度線表）自行加回
   const params = new URLSearchParams(location.search);
@@ -105,7 +110,7 @@ function render() {
   if (code && !state.session && hash !== '#/quiz' && hash !== '#/result') {
     const decoded = decodeResult(code);
     history.replaceState(null, '', location.pathname + (hash || '#/'));
-    if (decoded) { gaPageView('/challenge'); gaEvent('challenge_view', { kind: decoded.mode }); return viewChallenge(decoded); }
+    if (decoded) { gaPageView('/challenge'); gaEvent('challenge_view', { kind: decoded.mode }); shownChallenge = decoded; return viewChallenge(decoded); }
   }
 
   gaPageView();
@@ -154,6 +159,7 @@ window.addEventListener('hashchange', render);
 // ── 啟動：載入靜態資料後首次渲染 ───────────────────────────────
 async function init() {
   initTheme();
+  initLang(() => (shownChallenge ? viewChallenge(shownChallenge) : render()));
   setTopbarVar();
   window.addEventListener('resize', setTopbarVar);
   try {
@@ -166,7 +172,7 @@ async function init() {
     DATA.seasonsData = await seasonsRes.json();
     DATA.nationalDex = await natRes.json();
   } catch (e) {
-    console.error('資料載入失敗', e);
+    console.error('data load failed', e);
   }
   // 使用率資料為次要功能（聯防補洞建議）；載入失敗不影響核心，靜默退化。
   try {

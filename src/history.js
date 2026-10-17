@@ -14,7 +14,8 @@ export function getHistory() {
   }
 }
 
-// rec: { mode, season, difficulty, seed, total, score, answers, code, ts }
+// rec: { mode, season, difficulty, seed, total, score, answers, code, ts, lang }
+// lang: 'zh'|'en'，作答當下的語言（我是誰）；舊紀錄缺欄視為 'zh'。
 export function addHistory(rec) {
   try {
     // 同一份測驗（seed+total+難度）重玩時，以最新一筆取代舊的。
@@ -30,5 +31,5 @@ export function addHistory(rec) {
 }
 
 export function clearHistory() {
-  try { localStorage.removeItem(KEY); } catch { /* 忽略 */ }
+  try { localStorage.removeItem(KEY); } catch { /* ignore */ }
 }
