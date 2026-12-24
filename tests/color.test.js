@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ciede2000, colorScore, hexToRgb, hsvToRgb, regionMask, rgbToHex, rgbToLab } from '../src/color.js';
+import { ciede2000, colorHints, colorScore, hexToRgb, hsvToRgb, regionMask, rgbToHex, rgbToLab } from '../src/color.js';
 import { colorPool, colorPoolKeys, buildQuiz } from '../src/pool.js';
 import { generateColorQuiz } from '../src/quiz.js';
 import { colorPct, normScoreMode, scoreModesFor } from '../src/score.js';
@@ -38,10 +38,47 @@ test('計分：全中 100、越遠越低、沒作答 0、補色拿不到及格',
   assert.equal(colorScore('f2d06b', undefined), 0);
 });
 
-test('遮色區：同色系含陰影被遮，其他顏色、灰階與透明不遮', () => {
-  const px = ['f2d06b', '8a7030', '3060c0', '808080', 'f2d06b'];
-  const data = new Uint8ClampedArray(px.flatMap((h, i) => [...hexToRgb(h), i === 4 ? 0 : 255]));
-  assert.deepEqual([...regionMask(data, 5, 1, 'f2d06b')], [1, 1, 0, 0, 0]);
+// 由色塊拼出測試圖：每塊 12×12，塊與塊之間隔 2px 黑線。
+function blocks(hexes, rows = 12) {
+  const w = hexes.length * 14, data = new Uint8ClampedArray(w * rows * 4);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < w; x++) {
+    const h = x % 14 < 12 ? hexes[Math.floor(x / 14)] : '000000';
+    data.set([...(typeof h === 'function' ? h(x % 14) : hexToRgb(h)), 255], (y * w + x) * 4);
+  }
+  return { data, w, h: rows };
+}
+const masked = (img, hex, k) => regionMask(img.data, img.w, img.h, hex)[6 * img.w + k * 14 + 6];
+
+test('遮色區：同色塊遮、相近但不同的顏色不遮', () => {
+  // 妙蛙種子：身體 / 球根；小火龍：肚子 / 火焰
+  const bulba = blocks(['87bca3', '5e9f6b', '87bca3', '808080']);
+  assert.deepEqual([0, 1, 2, 3].map((k) => masked(bulba, '87bca3', k)), [1, 0, 1, 0]);
+  const chara = blocks(['f3e6cc', 'f8e060', 'e4a77c']);
+  assert.deepEqual([0, 1, 2].map((k) => masked(chara, 'f3e6cc', k)), [1, 0, 0]);
+});
+
+test('遮色區：同一塊裡的漸層陰影跟著遮', () => {
+  const img = blocks([(x) => hexToRgb('f2d06b').map((v) => v * (1 - Math.max(0, x - 6) * 0.07))]);
+  const m = regionMask(img.data, img.w, img.h, 'f2d06b');
+  assert.ok([2, 6, 9].every((x) => m[6 * img.w + x] === 1));
+});
+
+test('評語：方向正確、最多兩項、幾乎一樣時不囉嗦', () => {
+  const kinds = (a, g) => colorHints(a, g).map((h) => h.kind);
+  assert.deepEqual(colorHints('f2d06b', 'f2d06b'), []);
+  assert.deepEqual(colorHints('f2d06b', 'f1cf6d'), []);
+  assert.equal(kinds('6197ab', '1f5a6e')[0], 'dark');
+  assert.equal(kinds('6197ab', 'a5dff5')[0], 'light');
+  assert.ok(kinds('f2d06b', 'c8c0b0').includes('dull'));
+  assert.ok(kinds('e9d7b2', 'ffc830').includes('vivid'));
+  assert.deepEqual(colorHints('f2d06b', '3060f0')[0], { kind: 'family', from: 'yellow', to: 'blue' });
+  const toward = (a, g) => colorHints(a, g).find((h) => h.kind === 'toward')?.hue;
+  assert.equal(toward('e8964a', 'e8644a'), 'red');
+  assert.equal(toward('e8964a', 'e8b84a'), 'yellow');
+  // 色名對得上一般人的認知：耿鬼紫、皮卡丘黃、小火龍橘、水躍魚類的藍
+  const family = (a) => colorHints(a, '40c040').concat(colorHints(a, 'c04040')).find((h) => h.kind === 'family').from;
+  assert.deepEqual(['8a85ab', 'eed078', 'e4a77c', '5080c0'].map(family), ['purple', 'yellow', 'orange', 'blue']);
+  assert.ok(colorHints('87bca3', '401060').length <= 2);
 });
 
 test('出題：同 seed 同題、不重複、普通不含 Mega、困難會含 Mega', () => {

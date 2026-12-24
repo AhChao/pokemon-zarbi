@@ -1,6 +1,6 @@
 // 產「猜猜顏色」題庫：從官方立繪自動抽出可出題的代表色 → src/data/colors.json（{ 立繪 id: [hex, …] }）。
 //
-// 每張圖：色相分布找峰值 → 用畫面同一個 regionMask 切出遮色區 → 代表色取區內最密集的顏色 → 過濾：
+// 每張圖：色相分布找峰值 → 用畫面同一套 regionInfo 切出遮色區 → 代表色取區內最密集的顏色 → 過濾：
 //   太小（面積）、太灰/太黑（猜不出樂趣）、一區混了好幾種顏色（正解不明確）、遮完旁邊還看得到答案（洩漏）。
 // 自動篩不掉的例外寫在 EXCLUDE。
 //
@@ -11,16 +11,18 @@ import { fileURLToPath } from 'node:url';
 import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { dirname, join } from 'node:path';
-import { ciede2000, hexToRgb, hueGap, hueOf, regionMask, rgbToHex, rgbToLab } from '../src/color.js';
+import { ciede2000, hexToRgb, hueGap, hueOf, regionInfo, rgbToHex, rgbToLab } from '../src/color.js';
 import { decodePng } from './png.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MIN_AREA = 0.15;     // 遮色區至少佔寶可夢的比例
 const MIN_CHROMA = 12;     // 代表色彩度下限（灰白黑不出題）
 const MIN_LIGHT = 22;      // 代表色亮度下限
-const MAX_SPREAD = 14;     // 區內像素到代表色的色差中位數上限（保證「一區一色」）
-const MAX_LEAK = 0.03;     // 遮完後仍外露、且與正解相近的面積上限
+const MAX_SPREAD = 13;     // 區內像素到代表色的色差中位數上限（保證「一區一色」）
+const MAX_TAIL = 23;       // 同上，第 85 百分位（擋掉黏著另一種顏色的色塊）
+const MAX_LEAK = 0.04;     // 遮完後仍外露、且與正解相近的面積上限
 
+const MAX_SHADE = 0.25;    // 遮色區內「同色但另一種深淺」的色塊佔比上限（保證正解只有一個）
 const MAX_RAGGED = 5;      // 遮色區破碎度上限（切在漸層中間、斑駁不成形）
 
 // 破碎度：遮色區邊界兩側幾乎同色的長度 / √面積。乾淨的邊界會落在線稿或另一塊顏色上，兩側差很多。
@@ -53,16 +55,16 @@ export function colorsOf({ w, h, data }) {
     const lab = rgbToLab(data[p], data[p + 1], data[p + 2]);
     px.push({ i, lab, c: Math.hypot(lab[1], lab[2]), hue: hueOf(lab[1], lab[2]) });
   }
-  // 色相直方圖（每度一格、±8 平滑）
+  // 色相直方圖（每度一格、±4 平滑）
   const hist = new Float64Array(360);
   for (const q of px) if (q.c > MIN_CHROMA && q.lab[0] > MIN_LIGHT) hist[Math.floor(q.hue) % 360]++;
-  const smooth = Array.from({ length: 360 }, (_, d) => { let s = 0; for (let k = -8; k <= 8; k++) s += hist[(d + k + 360) % 360] * (9 - Math.abs(k)); return s; });
+  const smooth = Array.from({ length: 360 }, (_, d) => { let s = 0; for (let k = -4; k <= 4; k++) s += hist[(d + k + 360) % 360] * (5 - Math.abs(k)); return s; });
   const out = [], found = [];
   for (const d of [...smooth.keys()].sort((a, b) => smooth[b] - smooth[a] || a - b)) {
-    if (!smooth[d] || out.length >= 6) break;
+    if (!smooth[d] || out.length >= 8) break;
     if (smooth[d] < smooth[(d + 1) % 360] || smooth[d] < smooth[(d + 359) % 360]) continue; // 只看峰值
-    if (out.some((o) => hueGap(o.hue, d) < 25)) continue;
-    const near = px.filter((q) => q.c > MIN_CHROMA && q.lab[0] > MIN_LIGHT && hueGap(q.hue, d) < 20);
+    if (out.some((o) => hueGap(o.hue, d) < 10)) continue;
+    const near = px.filter((q) => q.c > MIN_CHROMA && q.lab[0] > MIN_LIGHT && hueGap(q.hue, d) < 10);
     if (near.length < px.length * MIN_AREA * 0.5) continue;
     // 代表色：Lab 5 單位格子的最密集處（含相鄰格），取該處像素平均
     const cell = new Map();
@@ -85,15 +87,16 @@ export function colorsOf({ w, h, data }) {
     const lab = rgbToLab(...hexToRgb(hex));
     if (Math.hypot(lab[1], lab[2]) < MIN_CHROMA || lab[0] < MIN_LIGHT) continue;
 
-    const mask = regionMask(data, w, h, hex);
+    const { mask, shade } = regionInfo(data, w, h, hex);
+    if (shade > MAX_SHADE * mask.reduce((s, v) => s + v, 0)) continue;
     let area = 0, leak = 0;
     const spread = [];
     for (const q of px) {
       const dE = ciede2000(q.lab, lab);
-      if (mask[q.i]) { area++; spread.push(dE); } else if (dE < 9) leak++;
+      if (mask[q.i]) { area++; spread.push(dE); } else if (dE < 7) leak++;
     }
     spread.sort((a, b) => a - b);
-    if (area / px.length < MIN_AREA || leak / px.length > MAX_LEAK || spread[spread.length >> 1] > MAX_SPREAD) continue;
+    if (area / px.length < MIN_AREA || leak / px.length > MAX_LEAK || spread[spread.length >> 1] > MAX_SPREAD || spread[Math.floor(spread.length * 0.85)] > MAX_TAIL) continue;
     if (ragged(data, w, h, mask) > MAX_RAGGED) continue;
     // 和已收的區重疊過半＝同一題，跳過
     const same = found.some((m) => { let both = 0, either = 0; for (const q of px) { both += m[q.i] & mask[q.i]; either += m[q.i] | mask[q.i]; } return both / either > 0.4; });

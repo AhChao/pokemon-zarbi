@@ -1,11 +1,13 @@
 // 猜猜顏色：遮色立繪（canvas）+ 調色盤 + 揭曉對照。換題與存答案由 quiz.js 負責（onAnswer 交出 hex）。
-import { colorScore, hsvToRgb, regionMask, rgbToHex } from '../color.js';
+import { colorHints, colorScore, hsvToRgb, regionMask, rgbToHex } from '../color.js';
 import { t } from '../i18n.js';
 import { pokeName } from '../names.js';
 import { COLOR_GOOD } from '../quiz.js';
 import { clamp, el, esc } from '../ui.js';
 
-const STRIPE = 22; // 斜紋寬（立繪像素）
+const STRIPE = 20; // 斜紋寬（立繪像素）
+const STRIPE_RGB = [[112, 114, 126], [255, 255, 255]]; // 中性灰白、對比拉高，一眼看出問的是哪裡
+const FADE = 0.45;  // 困難模式：其他部位的灰階淡化，和斜紋分得開
 const START = { h: 200, s: 0.5, v: 0.75 }; // 調色盤起點；每題相同，不暗示答案
 
 // 載入立繪並切出遮色區 → paint(canvas, hex)；hex 為 null 時畫斜紋。
@@ -23,13 +25,13 @@ function loadArt(q, gray) {
         const base = ctx.getImageData(0, 0, w, h), d = base.data;
         const mask = regionMask(d, w, h, q.color);
         if (gray) {
-          for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+          for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = Math.round(255 - (255 - (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2])) * FADE);
         }
         const paint = (canvas, rgb) => {
           canvas.width = w; canvas.height = h;
           for (let i = 0; i < mask.length; i++) {
             if (!mask[i]) continue;
-            const c = rgb || (Math.floor(((i % w) + Math.floor(i / w)) / STRIPE) % 2 ? [150, 150, 158] : [225, 225, 232]);
+            const c = rgb || STRIPE_RGB[Math.floor(((i % w) + Math.floor(i / w)) / STRIPE) % 2];
             d[i * 4] = c[0]; d[i * 4 + 1] = c[1]; d[i * 4 + 2] = c[2];
           }
           canvas.getContext('2d').putImageData(base, 0, 0);
@@ -124,6 +126,16 @@ export function mountColor(node, q, difficulty, onAnswer) {
   load();
 }
 
+// 評語：差在哪個方向（太淺／太灰／偏黃…），看了下次知道往哪調。
+function hintText(q, hex) {
+  const hints = colorHints(q.color, hex);
+  if (!hints.length) return t('v.color.hint.same');
+  const hueText = (h) => t(`v.color.hueName.${h}`);
+  return hints.map((h) => (h.kind === 'family'
+    ? t('v.color.hint.family', { from: hueText(h.from), to: hueText(h.to) })
+    : t(`v.color.hint.${h.kind}.${h.strong ? 'strong' : 'weak'}`, h.hue ? { hue: hueText(h.hue) } : undefined))).join(t('v.color.hint.sep'));
+}
+
 // 揭曉：左邊玩家上的色、右邊原圖，調色盤收起、換成分數。
 function reveal(node, q, hex) {
   const cap = (label, color) => `<figcaption><i style="background:#${color}"></i>${esc(label)}</figcaption>`;
@@ -136,6 +148,7 @@ function reveal(node, q, hex) {
   const fb = node.querySelector('.feedback');
   fb.textContent = t('v.color.score', { score });
   fb.classList.add('color-score');
+  fb.after(el(`<p class="color-hint">${esc(hintText(q, hex))}</p>`));
   if (score >= COLOR_GOOD) fb.classList.add('feedback--good');
   else if (score < 50) fb.classList.add('feedback--bad');
 }

@@ -1159,6 +1159,8 @@ body.modal-open { overflow: hidden; }
 .color-send .btn { flex: 1; margin: 0; }
 .color-now { flex: 0 0 56px; border-radius: var(--radius-sm); border: 2px dashed var(--c-border); }
 .color-now.is-set { border-style: solid; }
-.color-score { font-size: 1.6rem; }
+.color-score { font-size: 1.6rem; margin-bottom: 0; }
+.color-hint { text-align: center; margin: 4px 0 16px; }
+.color-hint::first-letter { text-transform: uppercase; }
 .rv-swatches { display: flex; gap: 10px; }
 .rv-swatch { display: flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 400; color: var(--c-muted); white-space: nowrap; }
