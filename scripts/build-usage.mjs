@@ -1,12 +1,12 @@
-// 產生 src/data/usage.json：當前 Champions VGC（雙打）meta 使用率 top-N，
-// 每隻附防守屬性（給聯防補洞）+ 常見配招的打擊屬性（給攻擊補洞建議）。
+// 產生 src/data/usage.json：Champions VGC（雙打）使用率 top-N，
+// 每隻附防守屬性（給聯防補洞）+ 常用攻擊招的屬性（給攻擊補洞建議）。
 //
-// 資料源：Champions Lab（https://championslab.xyz，開源、README 標 MIT）。
-//   - simulation-data.ts  SIM_POKEMON  → 排名（appearances）、isMega、name
-//   - usage-data.ts       USAGE_DATA   → 每隻常見配招 moves（以 base dex id 為 key）
-//   - move-data.ts        MOVE_DATA    → 招名 → type / category（過濾 status）
-// 屬性與中英名取自本 repo 已產生的 pokedex.json（含 Mega 各 form）。
-// 署名見 DEVELOPMENT.md。runtime 不抓 API：build 時抓快照烤進 usage.json。
+// 資料源：Smogon 的 Pokémon Showdown 月統計，取自 pkmn/smogon 的 GitHub 鏡像
+// （README 明示彙總統計屬公共領域）。注意是模擬器天梯，不是遊戲內排位。
+//   - usage.weighted → 有多少比例的隊伍帶這隻（依高分加權）
+//   - moves          → 該寶可夢帶某招的比例
+// 招式屬性／分類／中文名取自 PokéAPI /move；寶可夢屬性與中英名取自本 repo 的 pokedex.json。
+// runtime 不抓 API：build 時抓快照烤進 usage.json。Smogon 每月初更新，賽制換季後記得重跑。
 //
 // 用法：npm run build:usage
 import { readFile, writeFile } from 'node:fs/promises';
@@ -14,22 +14,31 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const RAW = 'https://raw.githubusercontent.com/Andrew21P/ChampionsLab/main/src/lib';
-const SOURCES = {
-  sim: `${RAW}/simulation-data.ts`,
-  sets: `${RAW}/usage-data.ts`,
-  moves: `${RAW}/engine/move-data.ts`,
-};
+const SOURCE = 'https://raw.githubusercontent.com/pkmn/smogon/main/data/stats/gen9championsvgc2026.json';
 const TOP_N = 50;
+const MIN_MOVE = 0.1;    // 至少一成的人帶才算「常用招」，避免建議冷門配招
+const MIN_SEASON = 0.25; // 某賽制的新增寶可夢有這個比例出現在統計裡，才算統計涵蓋該賽制
 
-async function getText(url) {
-  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-  if (!res.ok) throw new Error(`${res.status} ${url}`);
-  return res.text();
-}
+// Showdown 名 → pokedex.json key（直接轉 slug 對不到的才列）。
+// 只列屬性相同的形態；洛托姆家電形態等屬性不同者刻意不列，會進「對不到」清單。
+const ALIAS = {
+  basculegion: 'basculegion-male', 'basculegion-f': 'basculegion-male',
+  indeedee: 'indeedee-male', 'indeedee-f': 'indeedee-female',
+  maushold: 'maushold-family-of-four', 'maushold-four': 'maushold-family-of-four',
+  toxtricity: 'toxtricity-amped', aegislash: 'aegislash-shield', palafin: 'palafin-zero',
+  pyroar: 'pyroar-male', lycanroc: 'lycanroc-midday', squawkabilly: 'squawkabilly-green-plumage',
+  meowstic: 'meowstic-male', 'meowstic-m-mega': 'meowstic-mega', 'meowstic-f-mega': 'meowstic-mega',
+  'floette-eternal': 'floette', gourgeist: 'gourgeist-average',
+  'tauros-paldea-aqua': 'tauros-paldea-aqua-breed', 'tauros-paldea-blaze': 'tauros-paldea-blaze-breed',
+  'tauros-paldea-combat': 'tauros-paldea-combat-breed',
+  tatsugiri: 'tatsugiri-curly', 'tatsugiri-mega': 'tatsugiri-curly-mega',
+};
+// 名稱 → slug（小寫、去撇號／句點、空白轉連字號），寶可夢與招式共用。
+const slug = (name) => name.toLowerCase().replace(/['’.]/g, '').replace(/\s+/g, '-');
+
 async function getJson(url) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`${res.status}`);
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
   return res.json();
 }
 async function pool(items, worker, limit) {
@@ -38,158 +47,75 @@ async function pool(items, worker, limit) {
     while (i < items.length) { const idx = i++; await worker(items[idx]); }
   }));
 }
-// Champions 招名 → PokéAPI move slug（小寫、去撇號/句點、空白轉連字號；既有連字號保留）。
-const moveSlug = (name) => name.toLowerCase().replace(/['’.]/g, '').replace(/\s+/g, '-');
+const readData = async (f) => JSON.parse(await readFile(join(ROOT, 'src/data', f), 'utf8'));
 
-// 安全解析：這三個檔是 prettier 格式化的「自動產生資料」，欄位順序穩定。
-// 一律用「鎖定欄位」的 regex 抽取——絕不執行（eval/Function）遠端內容。
+async function main() {
+  const [stats, dex, { seasons }] = await Promise.all([getJson(SOURCE), readData('pokedex.json'), readData('seasons.json')]);
+  const keyOf = (name) => { const s = slug(name); return dex[s] ? s : ALIAS[s]; };
 
-// MOVE_DATA：每筆開頭固定 name → type → category；過濾 status 由呼叫端做。
-function parseMoves(src) {
-  const map = new Map();
-  const re = /"([^"]+)":\s*\{\s*name:\s*"[^"]*",\s*type:\s*"([a-z]+)",\s*category:\s*"(physical|special|status)"/g;
-  for (const m of src.matchAll(re)) map.set(m[1], { type: m[2], category: m[3] });
-  return map;
-}
-
-// SIM_POKEMON：每個條目開頭固定 "id" → "name" → "isMega"，appearances 為其後的純量欄位。
-function parseSim(src) {
-  const out = [];
-  const re = /"\d+(?:-mega)?":\s*\{\s*"id":\s*(\d+),\s*"name":\s*"([^"]+)",\s*"isMega":\s*(true|false),[\s\S]*?"appearances":\s*(\d+)/g;
-  for (const m of src.matchAll(re)) {
-    out.push({ id: +m[1], name: m[2], isMega: m[3] === 'true', appearances: +m[4] });
-  }
-  return out;
-}
-
-// USAGE_DATA：頂層 `  <id>: [ … ],`（2 空格縮排）。各 set 內 moves 陣列只含字串、無巢狀括號。
-function parseUsageSets(src) {
-  const map = new Map(); // baseId → Set(moveName)
-  const block = /^ {2}(\d+): \[\n([\s\S]*?)\n {2}\],?$/gm;
-  for (const b of src.matchAll(block)) {
-    const id = +b[1];
-    const set = map.get(id) || new Set();
-    for (const mv of b[2].matchAll(/\bmoves:\s*\[([^\]]*)\]/g)) {
-      for (const s of mv[1].matchAll(/"([^"]+)"/g)) set.add(s[1]);
-    }
-    map.set(id, set);
-  }
-  return map;
-}
-
-function main() { return run(); }
-async function run() {
-  console.log('fetching Champions Lab data…');
-  const [simSrc, setsSrc, moveSrc] = await Promise.all([
-    getText(SOURCES.sim), getText(SOURCES.sets), getText(SOURCES.moves),
-  ]);
-  const SIM = parseSim(simSrc);          // [{id,name,isMega,appearances}]
-  const SETS = parseUsageSets(setsSrc);  // Map<baseId, Set<moveName>>
-  const MOVES = parseMoves(moveSrc);     // Map<moveName, {type,category}>
-  console.log(`SIM ${SIM.length} / USAGE_DATA ${SETS.size} ids / MOVE_DATA ${MOVES.size}`);
-  if (!SIM.length || !SETS.size || !MOVES.size) throw new Error('parse 失敗：某來源 0 筆，檢查上游格式是否變動');
-
-  const dex = JSON.parse(await readFile(join(ROOT, 'src/data/pokedex.json'), 'utf8'));
-  const REGIONAL = /-(alola|galar|hisui|paldea)/;
-  const descOf = (key) => dex[key] && { key, mega: !!dex[key].mega, types: dex[key].types || [], nameZh: dex[key].nameZh, nameEn: dex[key].nameEn };
-  // ndex → [desc]，給 sim 條目對映 form；nameEn→base key 給地區形態通用 fallback。
-  const byNdex = new Map();
-  const baseKeyByNameEn = new Map();
-  for (const [key, e] of Object.entries(dex)) {
-    const n = e.ndex ?? e.dex;
-    if (!byNdex.has(n)) byNdex.set(n, []);
-    byNdex.get(n).push({ ...descOf(key), regional: REGIONAL.test(key) });
-    if (!e.mega && !REGIONAL.test(key)) baseKeyByNameEn.set(e.nameEn, key);
-  }
-  // 地區/特殊形態：Champions Lab 用 alt-form id（與 base ndex 不同），改用 sim.name 對映。
-  // Tauros 三 breed 與 Arcanine-Hisui 在我們名單且屬性正確 → 別名；通用地區形態走 nameEn+尾碼。
-  const FORM_ALIAS = new Map([
-    ['Paldean Tauros (Aqua)', 'tauros-paldea-aqua-breed'],
-    ['Paldean Tauros (Blaze)', 'tauros-paldea-blaze-breed'],
-    ['Paldean Tauros (Combat)', 'tauros-paldea-combat-breed'],
-    ['Paldean Tauros', 'tauros-paldea-combat-breed'],
-    ['Hisuian Arcanine', 'arcanine-hisui'],
-  ]);
-  const REGION_SUFFIX = { Alolan: 'alola', Galarian: 'galar', Hisuian: 'hisui' };
-  // sim 條目（id + isMega + name）→ pokedex form desc（對不到回 null，由呼叫端記 log）。
-  const resolveForm = (sim) => {
-    if (FORM_ALIAS.has(sim.name)) return descOf(FORM_ALIAS.get(sim.name)) || null;
-    const rm = /^(Alolan|Galarian|Hisuian) (.+)$/.exec(sim.name);
-    if (rm) { const base = baseKeyByNameEn.get(rm[2]); const k = base && `${base}-${REGION_SUFFIX[rm[1]]}`; if (k && dex[k]) return descOf(k); }
-    const cands = byNdex.get(sim.id) || [];
-    if (!cands.length) return null;
-    if (sim.isMega) {
-      const megas = cands.filter((c) => c.mega);
-      if (megas.length <= 1) return megas[0] || null;
-      // X/Y/Z 多形態：用 sim.name 尾碼對 key 尾碼。
-      const tag = (sim.name.match(/\b([XYZ])\b/) || [])[1];
-      if (tag) return megas.find((c) => c.key.endsWith(`-mega-${tag.toLowerCase()}`)) || megas[0];
-      return megas[0];
-    }
-    // 非 Mega：優先 base（非 mega、非地區形態）。
-    return cands.find((c) => !c.mega && !c.regional) || cands.find((c) => !c.mega) || null;
-  };
-
-  // 排名：appearances 由高到低。
-  const ranked = SIM
-    .filter((s) => s && typeof s.appearances === 'number')
-    .sort((a, b) => b.appearances - a.appearances);
-  const totalApp = ranked.reduce((s, x) => s + x.appearances, 0) || 1;
-
-  const out = [];
+  // 併同 key 的形態（幽尾玄魚雌雄：同種族不能同隊，使用率可直接相加；招式依使用率加權平均）。
+  const byKey = new Map();
   const unmatched = [];
-  for (const sim of ranked) {
-    if (out.length >= TOP_N) break;
-    const form = resolveForm(sim);
-    if (!form) { unmatched.push(`${sim.id}${sim.isMega ? '-mega' : ''} ${sim.name}`); continue; }
-    // 招式打擊屬性：USAGE_DATA 以 base id 為 key，蒐集該 id 全部 set 的招式，
-    // 經 MOVE_DATA 取 type、過濾 status。
-    const moves = [];
-    for (const mvName of SETS.get(sim.id) || []) {
-      const md = MOVES.get(mvName);
-      if (!md || md.category === 'status') continue;
-      moves.push({ nameEn: mvName, type: md.type });
-    }
-    out.push({
-      key: form.key,
-      ndex: sim.id,
-      nameZh: form.nameZh,
-      nameEn: form.nameEn,
-      isMega: !!sim.isMega,
-      rank: out.length + 1,
-      usagePct: +(sim.appearances / totalApp * 100).toFixed(2),
-      types: form.types,
-      moveTypes: [...new Set(moves.map((m) => m.type))],
-      moves,
-    });
+  for (const [name, p] of Object.entries(stats.pokemon)) {
+    const usage = p.usage?.weighted || 0;
+    if (!(usage > 0)) continue;
+    const key = keyOf(name);
+    if (!dex[key]) { unmatched.push({ name, usage }); continue; }
+    const e = byKey.get(key) || { key, usage: 0, moves: new Map() };
+    e.usage += usage;
+    for (const [mv, r] of Object.entries(p.moves || {})) e.moves.set(mv, (e.moves.get(mv) || 0) + r * usage);
+    byKey.set(key, e);
   }
+  if (byKey.size < TOP_N) throw new Error(`只對到 ${byKey.size} 隻，檢查上游格式是否變動`);
+  const top = [...byKey.values()].sort((a, b) => b.usage - a.usage || (a.key < b.key ? -1 : 1)).slice(0, TOP_N);
 
-  // 中文招名：Champions Lab 沒有 → 從 PokéAPI /move 取 zh-Hant（top-50 用到的招式去重後抓）。
-  const moveNames = [...new Set(out.flatMap((o) => o.moves.map((m) => m.nameEn)))];
-  const zhMap = new Map();
-  const noZh = [];
-  await pool(moveNames, async (name) => {
-    try {
-      const j = await getJson(`https://pokeapi.co/api/v2/move/${moveSlug(name)}`);
-      const zh = (j.names || []).find((n) => /zh-?hant/i.test(n.language?.name || ''));
-      if (zh?.name) zhMap.set(name, zh.name); else noZh.push(name);
-    } catch { noZh.push(name); }
+  // 統計涵蓋到哪個賽制：由新到舊，找第一個「新增寶可夢確實有人用」的。
+  const keys = Object.keys(seasons);
+  const season = keys.slice().reverse().find((k) => {
+    const prev = new Set(seasons[keys[keys.indexOf(k) - 1]]?.members || []);
+    const added = seasons[k].members.filter((m) => !prev.has(m));
+    return added.filter((m) => byKey.has(m)).length >= added.length * MIN_SEASON;
+  });
+
+  const commonMoves = (e) => [...e.moves].filter(([mv, w]) => mv && mv !== 'Nothing' && w / e.usage >= MIN_MOVE)
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([mv]) => mv);
+  const info = new Map();
+  await pool([...new Set(top.flatMap(commonMoves))], async (name) => {
+    const j = await getJson(`https://pokeapi.co/api/v2/move/${slug(name)}`);
+    info.set(name, {
+      nameEn: name, type: j.type.name, status: j.damage_class.name === 'status',
+      nameZh: j.names.find((n) => /zh-?hant/i.test(n.language.name))?.name || name,
+    });
   }, 8);
-  for (const o of out) for (const m of o.moves) m.nameZh = zhMap.get(m.nameEn) || m.nameEn;
-  console.log(`move zh: ${zhMap.size}/${moveNames.length} 取得` + (noZh.length ? `（回退英文：${noZh.join(', ')}）` : ''));
 
-  await writeFile(join(ROOT, 'src/data/usage.json'),
-    JSON.stringify({
-      $comment: 'build:usage 由 Champions Lab（championslab.xyz, MIT）資料產生；VGC 雙打 meta top-50；勿手改，跑 npm run build:usage 重產。',
-      $source: 'https://championslab.xyz',
-      format: 'vgc-doubles',
-      generatedFrom: 'champions-lab',
-      list: out,
-    }, null, 2) + '\n');
+  const list = top.map((e, i) => {
+    const d = dex[e.key];
+    const moves = commonMoves(e).map((m) => info.get(m)).filter((m) => !m.status)
+      .map(({ nameEn, type, nameZh }) => ({ nameEn, type, nameZh }));
+    return {
+      key: e.key, ndex: d.ndex, nameZh: d.nameZh, nameEn: d.nameEn, isMega: !!d.mega,
+      rank: i + 1, usagePct: +(e.usage * 100).toFixed(2), types: d.types,
+      moveTypes: [...new Set(moves.map((m) => m.type))], moves,
+    };
+  });
+  await writeFile(join(ROOT, 'src/data/usage.json'), JSON.stringify({
+    $comment: 'build:usage 由 Smogon（Pokémon Showdown）月統計產生，經 pkmn/smogon 鏡像；VGC 雙打 top-50；勿手改，跑 npm run build:usage 重產。',
+    $source: SOURCE,
+    format: 'vgc-doubles',
+    generatedFrom: 'smogon-pkmn',
+    season,
+    fetchedAt: new Date().toISOString().slice(0, 10),
+    battles: stats.battles,
+    list,
+  }, null, 2) + '\n');
 
-  console.log(`wrote ${out.length} entries to src/data/usage.json`);
-  console.log('top 8:', out.slice(0, 8).map((o) => `${o.rank}.${o.nameZh}${o.isMega ? '(M)' : ''}`).join('  '));
-  if (unmatched.length) console.warn(`\n${unmatched.length} sim 條目對不到 pokedex form（人工覆核）:\n  ` + unmatched.join('\n  '));
+  console.log(`wrote ${list.length} entries（${stats.battles} 場，涵蓋賽制 ${season}）`);
+  console.log('top 8:', list.slice(0, 8).map((o) => `${o.rank}.${o.nameZh} ${o.usagePct}%`).join('  '));
+  const noZh = [...info.values()].filter((m) => m.nameZh === m.nameEn).map((m) => m.nameEn);
+  if (noZh.length) console.warn('無中文招名（回退英文）：', noZh.join(', '));
+  const cut = top[top.length - 1].usage;
+  const missed = unmatched.filter((u) => u.usage >= cut);
+  if (missed.length) console.warn('使用率夠進榜但對不到 pokedex 的（人工覆核）：', missed.map((u) => `${u.name} ${(u.usage * 100).toFixed(1)}%`).join(', '));
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });
