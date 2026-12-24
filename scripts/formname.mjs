@@ -22,6 +22,10 @@ const FORM_QUALIFIER = {
   'indeedee-female': { zh: '雌性', en: 'Female' },
   'toxtricity-amped': { zh: '高調', en: 'Amped' },
   'toxtricity-low-key': { zh: '低調', en: 'Low Key' },
+  // 米立龍三種姿勢（form_names「上弓姿勢」「Curly Form」…），各自的 Mega 也各佔一列。
+  'tatsugiri-curly': { zh: '上弓', en: 'Curly' },
+  'tatsugiri-droopy': { zh: '下垂', en: 'Droopy' },
+  'tatsugiri-stretchy': { zh: '平挺', en: 'Stretchy' },
 };
 
 export function megaTag(name) {
@@ -36,7 +40,8 @@ export function megaTag(name) {
 export function formName(name, baseZh, enBase) {
   const mt = megaTag(name);
   if (mt !== null) {
-    return { zh: `超級${baseZh}${mt}`, en: `Mega ${enBase}${mt ? ' ' + mt : ''}`, mega: true };
+    const mq = FORM_QUALIFIER[name.replace(/-mega$/, '')];
+    return { zh: `超級${baseZh}${mt}${mq ? `（${mq.zh}）` : ''}`, en: `Mega ${enBase}${mt ? ' ' + mt : ''}${mq ? ` (${mq.en})` : ''}`, mega: true };
   }
   for (const [tag, r] of Object.entries(REGION)) {
     if (name.includes(`-${tag}`)) {

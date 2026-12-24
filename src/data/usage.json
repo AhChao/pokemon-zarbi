@@ -129,7 +129,7 @@
     {
       "key": "kingambit",
       "ndex": 983,
-      "nameZh": "仆刀將軍",
+      "nameZh": "仆斬將軍",
       "nameEn": "Kingambit",
       "isMega": false,
       "rank": 4,
@@ -152,7 +152,7 @@
         {
           "nameEn": "Kowtow Cleave",
           "type": "dark",
-          "nameZh": "仆刀"
+          "nameZh": "仆斬"
         },
         {
           "nameEn": "Iron Head",

@@ -217,7 +217,8 @@ export function whoAnswerCorrect(q, typed, difficulty, lang = 'zh') {
   const noQual = stripQualifier(target);
   if (noQual && t === normalizeFor(noQual, lang)) return true;
   // Mega：前綴在提示裡已給，可省略；結尾 X/Y/Z 仍須打。
-  if (megaForms(q, lang).some((n) => t === normalizeFor(n, lang))) return true;
+  // 米立龍的 Mega 另帶姿勢限定詞（超級米立龍（下垂）），前綴與限定詞可同時省略。
+  if (megaForms(q, lang).some((n) => t === normalizeFor(n, lang) || t === normalizeFor(stripQualifier(n) || n, lang))) return true;
   // 地區前綴（阿羅拉／Alolan…）在提示裡一律露出，所以任何難度都不必打。
   const base = whoBaseName(q, lang);
   if (base && t === normalizeFor(base, lang)) return true;

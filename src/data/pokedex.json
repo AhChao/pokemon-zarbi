@@ -1450,6 +1450,28 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10278.png",
     "mega": true
   },
+  "cobalion": {
+    "dex": 638,
+    "ndex": 638,
+    "speed": 108,
+    "stats": {
+      "hp": 91,
+      "atk": 90,
+      "def": 129,
+      "spa": 90,
+      "spd": 72,
+      "spe": 108
+    },
+    "bst": 580,
+    "nameZh": "勾帕路翁",
+    "nameEn": "Cobalion",
+    "types": [
+      "steel",
+      "fighting"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/638.png",
+    "mega": false
+  },
   "cofagrigus": {
     "dex": 563,
     "ndex": 563,
@@ -1557,6 +1579,27 @@
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10315.png",
     "mega": true
+  },
+  "cryogonal": {
+    "dex": 615,
+    "ndex": 615,
+    "speed": 105,
+    "stats": {
+      "hp": 80,
+      "atk": 50,
+      "def": 50,
+      "spa": 95,
+      "spd": 135,
+      "spe": 105
+    },
+    "bst": 515,
+    "nameZh": "幾何雪花",
+    "nameEn": "Cryogonal",
+    "types": [
+      "ice"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/615.png",
+    "mega": false
   },
   "decidueye": {
     "dex": 724,
@@ -1709,6 +1752,27 @@
       "normal"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/132.png",
+    "mega": false
+  },
+  "dondozo": {
+    "dex": 977,
+    "ndex": 977,
+    "speed": 35,
+    "stats": {
+      "hp": 150,
+      "atk": 100,
+      "def": 115,
+      "spa": 65,
+      "spd": 65,
+      "spe": 35
+    },
+    "bst": 530,
+    "nameZh": "吃吼霸",
+    "nameEn": "Dondozo",
+    "types": [
+      "water"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/977.png",
     "mega": false
   },
   "dragalge": {
@@ -2008,7 +2072,7 @@
       "spe": 105
     },
     "bst": 481,
-    "nameZh": "超能艷鴕",
+    "nameZh": "超能豔鴕",
     "nameEn": "Espathra",
     "types": [
       "psychic"
@@ -2210,6 +2274,28 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10283.png",
     "mega": true
   },
+  "flamigo": {
+    "dex": 973,
+    "ndex": 973,
+    "speed": 90,
+    "stats": {
+      "hp": 82,
+      "atk": 115,
+      "def": 74,
+      "spa": 75,
+      "spd": 64,
+      "spe": 90
+    },
+    "bst": 500,
+    "nameZh": "纏紅鶴",
+    "nameEn": "Flamigo",
+    "types": [
+      "flying",
+      "fighting"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/973.png",
+    "mega": false
+  },
   "flapple": {
     "dex": 841,
     "ndex": 841,
@@ -2314,6 +2400,28 @@
       "fairy"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/671.png",
+    "mega": false
+  },
+  "flygon": {
+    "dex": 330,
+    "ndex": 330,
+    "speed": 100,
+    "stats": {
+      "hp": 80,
+      "atk": 100,
+      "def": 80,
+      "spa": 80,
+      "spd": 80,
+      "spe": 100
+    },
+    "bst": 520,
+    "nameZh": "沙漠蜻蜓",
+    "nameEn": "Flygon",
+    "types": [
+      "ground",
+      "dragon"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/330.png",
     "mega": false
   },
   "forretress": {
@@ -2967,6 +3075,28 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/711.png",
     "mega": false
   },
+  "grafaiai": {
+    "dex": 945,
+    "ndex": 945,
+    "speed": 110,
+    "stats": {
+      "hp": 63,
+      "atk": 95,
+      "def": 65,
+      "spa": 80,
+      "spd": 72,
+      "spe": 110
+    },
+    "bst": 485,
+    "nameZh": "塗標客",
+    "nameEn": "Grafaiai",
+    "types": [
+      "poison",
+      "normal"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/945.png",
+    "mega": false
+  },
   "grapploct": {
     "dex": 853,
     "ndex": 853,
@@ -3052,6 +3182,27 @@
       "fairy"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/861.png",
+    "mega": false
+  },
+  "grumpig": {
+    "dex": 326,
+    "ndex": 326,
+    "speed": 80,
+    "stats": {
+      "hp": 80,
+      "atk": 45,
+      "def": 65,
+      "spa": 90,
+      "spd": 110,
+      "spe": 80
+    },
+    "bst": 470,
+    "nameZh": "噗噗豬",
+    "nameEn": "Grumpig",
+    "types": [
+      "psychic"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/326.png",
     "mega": false
   },
   "gyarados": {
@@ -3162,6 +3313,50 @@
       "flying"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10300.png",
+    "mega": true
+  },
+  "heatran": {
+    "dex": 485,
+    "ndex": 485,
+    "speed": 77,
+    "stats": {
+      "hp": 91,
+      "atk": 90,
+      "def": 106,
+      "spa": 130,
+      "spd": 106,
+      "spe": 77
+    },
+    "bst": 600,
+    "nameZh": "席多藍恩",
+    "nameEn": "Heatran",
+    "types": [
+      "fire",
+      "steel"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/485.png",
+    "mega": false
+  },
+  "heatran-mega": {
+    "dex": 10311,
+    "ndex": 485,
+    "speed": 67,
+    "stats": {
+      "hp": 91,
+      "atk": 120,
+      "def": 106,
+      "spa": 175,
+      "spd": 141,
+      "spe": 67
+    },
+    "bst": 700,
+    "nameZh": "超級席多藍恩",
+    "nameEn": "Mega Heatran",
+    "types": [
+      "fire",
+      "steel"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10311.png",
     "mega": true
   },
   "heliolisk": {
@@ -3532,6 +3727,27 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10039.png",
     "mega": true
   },
+  "kecleon": {
+    "dex": 352,
+    "ndex": 352,
+    "speed": 40,
+    "stats": {
+      "hp": 60,
+      "atk": 90,
+      "def": 70,
+      "spa": 60,
+      "spd": 120,
+      "spe": 40
+    },
+    "bst": 440,
+    "nameZh": "變隱龍",
+    "nameEn": "Kecleon",
+    "types": [
+      "normal"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/352.png",
+    "mega": false
+  },
   "kingambit": {
     "dex": 983,
     "ndex": 983,
@@ -3545,7 +3761,7 @@
       "spe": 50
     },
     "bst": 550,
-    "nameZh": "仆刀將軍",
+    "nameZh": "仆斬將軍",
     "nameEn": "Kingambit",
     "types": [
       "dark",
@@ -3641,6 +3857,94 @@
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/553.png",
     "mega": false
+  },
+  "latias": {
+    "dex": 380,
+    "ndex": 380,
+    "speed": 110,
+    "stats": {
+      "hp": 80,
+      "atk": 80,
+      "def": 90,
+      "spa": 110,
+      "spd": 130,
+      "spe": 110
+    },
+    "bst": 600,
+    "nameZh": "拉帝亞斯",
+    "nameEn": "Latias",
+    "types": [
+      "dragon",
+      "psychic"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/380.png",
+    "mega": false
+  },
+  "latias-mega": {
+    "dex": 10062,
+    "ndex": 380,
+    "speed": 110,
+    "stats": {
+      "hp": 80,
+      "atk": 100,
+      "def": 120,
+      "spa": 140,
+      "spd": 150,
+      "spe": 110
+    },
+    "bst": 700,
+    "nameZh": "超級拉帝亞斯",
+    "nameEn": "Mega Latias",
+    "types": [
+      "dragon",
+      "psychic"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10062.png",
+    "mega": true
+  },
+  "latios": {
+    "dex": 381,
+    "ndex": 381,
+    "speed": 110,
+    "stats": {
+      "hp": 80,
+      "atk": 90,
+      "def": 80,
+      "spa": 130,
+      "spd": 110,
+      "spe": 110
+    },
+    "bst": 600,
+    "nameZh": "拉帝歐斯",
+    "nameEn": "Latios",
+    "types": [
+      "dragon",
+      "psychic"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/381.png",
+    "mega": false
+  },
+  "latios-mega": {
+    "dex": 10063,
+    "ndex": 381,
+    "speed": 110,
+    "stats": {
+      "hp": 80,
+      "atk": 130,
+      "def": 100,
+      "spa": 160,
+      "spd": 120,
+      "spe": 110
+    },
+    "bst": 700,
+    "nameZh": "超級拉帝歐斯",
+    "nameEn": "Mega Latios",
+    "types": [
+      "dragon",
+      "psychic"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10063.png",
+    "mega": true
   },
   "leafeon": {
     "dex": 470,
@@ -4868,6 +5172,27 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/855.png",
     "mega": false
   },
+  "porygon-z": {
+    "dex": 474,
+    "ndex": 474,
+    "speed": 90,
+    "stats": {
+      "hp": 85,
+      "atk": 80,
+      "def": 70,
+      "spa": 135,
+      "spd": 75,
+      "spe": 90
+    },
+    "bst": 535,
+    "nameZh": "多邊獸Ｚ",
+    "nameEn": "Porygon-Z",
+    "types": [
+      "normal"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/474.png",
+    "mega": false
+  },
   "primarina": {
     "dex": 730,
     "ndex": 730,
@@ -5082,6 +5407,132 @@
       "rock"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/409.png",
+    "mega": false
+  },
+  "regice": {
+    "dex": 378,
+    "ndex": 378,
+    "speed": 50,
+    "stats": {
+      "hp": 80,
+      "atk": 50,
+      "def": 100,
+      "spa": 100,
+      "spd": 200,
+      "spe": 50
+    },
+    "bst": 580,
+    "nameZh": "雷吉艾斯",
+    "nameEn": "Regice",
+    "types": [
+      "ice"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/378.png",
+    "mega": false
+  },
+  "regidrago": {
+    "dex": 895,
+    "ndex": 895,
+    "speed": 80,
+    "stats": {
+      "hp": 200,
+      "atk": 100,
+      "def": 50,
+      "spa": 100,
+      "spd": 50,
+      "spe": 80
+    },
+    "bst": 580,
+    "nameZh": "雷吉鐸拉戈",
+    "nameEn": "Regidrago",
+    "types": [
+      "dragon"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/895.png",
+    "mega": false
+  },
+  "regieleki": {
+    "dex": 894,
+    "ndex": 894,
+    "speed": 200,
+    "stats": {
+      "hp": 80,
+      "atk": 100,
+      "def": 50,
+      "spa": 100,
+      "spd": 50,
+      "spe": 200
+    },
+    "bst": 580,
+    "nameZh": "雷吉艾勒奇",
+    "nameEn": "Regieleki",
+    "types": [
+      "electric"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/894.png",
+    "mega": false
+  },
+  "regigigas": {
+    "dex": 486,
+    "ndex": 486,
+    "speed": 100,
+    "stats": {
+      "hp": 110,
+      "atk": 160,
+      "def": 110,
+      "spa": 80,
+      "spd": 110,
+      "spe": 100
+    },
+    "bst": 670,
+    "nameZh": "雷吉奇卡斯",
+    "nameEn": "Regigigas",
+    "types": [
+      "normal"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/486.png",
+    "mega": false
+  },
+  "regirock": {
+    "dex": 377,
+    "ndex": 377,
+    "speed": 50,
+    "stats": {
+      "hp": 80,
+      "atk": 100,
+      "def": 200,
+      "spa": 50,
+      "spd": 100,
+      "spe": 50
+    },
+    "bst": 580,
+    "nameZh": "雷吉洛克",
+    "nameEn": "Regirock",
+    "types": [
+      "rock"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/377.png",
+    "mega": false
+  },
+  "registeel": {
+    "dex": 379,
+    "ndex": 379,
+    "speed": 50,
+    "stats": {
+      "hp": 80,
+      "atk": 75,
+      "def": 150,
+      "spa": 75,
+      "spd": 150,
+      "spe": 50
+    },
+    "bst": 580,
+    "nameZh": "雷吉斯奇魯",
+    "nameEn": "Registeel",
+    "types": [
+      "steel"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/379.png",
     "mega": false
   },
   "reuniclus": {
@@ -5626,6 +6077,27 @@
       "grass"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/497.png",
+    "mega": false
+  },
+  "seviper": {
+    "dex": 336,
+    "ndex": 336,
+    "speed": 65,
+    "stats": {
+      "hp": 73,
+      "atk": 100,
+      "def": 60,
+      "spa": 100,
+      "spd": 60,
+      "spe": 65
+    },
+    "bst": 458,
+    "nameZh": "飯匙蛇",
+    "nameEn": "Seviper",
+    "types": [
+      "poison"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/336.png",
     "mega": false
   },
   "sharpedo": {
@@ -6346,6 +6818,138 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/663.png",
     "mega": false
   },
+  "tatsugiri-curly": {
+    "dex": 978,
+    "ndex": 978,
+    "speed": 82,
+    "stats": {
+      "hp": 68,
+      "atk": 50,
+      "def": 60,
+      "spa": 120,
+      "spd": 95,
+      "spe": 82
+    },
+    "bst": 475,
+    "nameZh": "米立龍（上弓）",
+    "nameEn": "Tatsugiri (Curly)",
+    "types": [
+      "dragon",
+      "water"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/978.png",
+    "mega": false
+  },
+  "tatsugiri-curly-mega": {
+    "dex": 10322,
+    "ndex": 978,
+    "speed": 92,
+    "stats": {
+      "hp": 68,
+      "atk": 65,
+      "def": 90,
+      "spa": 135,
+      "spd": 125,
+      "spe": 92
+    },
+    "bst": 575,
+    "nameZh": "超級米立龍（上弓）",
+    "nameEn": "Mega Tatsugiri (Curly)",
+    "types": [
+      "dragon",
+      "water"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10322.png",
+    "mega": true
+  },
+  "tatsugiri-droopy": {
+    "dex": 10258,
+    "ndex": 978,
+    "speed": 82,
+    "stats": {
+      "hp": 68,
+      "atk": 50,
+      "def": 60,
+      "spa": 120,
+      "spd": 95,
+      "spe": 82
+    },
+    "bst": 475,
+    "nameZh": "米立龍（下垂）",
+    "nameEn": "Tatsugiri (Droopy)",
+    "types": [
+      "dragon",
+      "water"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10258.png",
+    "mega": false
+  },
+  "tatsugiri-droopy-mega": {
+    "dex": 10323,
+    "ndex": 978,
+    "speed": 92,
+    "stats": {
+      "hp": 68,
+      "atk": 65,
+      "def": 90,
+      "spa": 135,
+      "spd": 125,
+      "spe": 92
+    },
+    "bst": 575,
+    "nameZh": "超級米立龍（下垂）",
+    "nameEn": "Mega Tatsugiri (Droopy)",
+    "types": [
+      "dragon",
+      "water"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10323.png",
+    "mega": true
+  },
+  "tatsugiri-stretchy": {
+    "dex": 10259,
+    "ndex": 978,
+    "speed": 82,
+    "stats": {
+      "hp": 68,
+      "atk": 50,
+      "def": 60,
+      "spa": 120,
+      "spd": 95,
+      "spe": 82
+    },
+    "bst": 475,
+    "nameZh": "米立龍（平挺）",
+    "nameEn": "Tatsugiri (Stretchy)",
+    "types": [
+      "dragon",
+      "water"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10259.png",
+    "mega": false
+  },
+  "tatsugiri-stretchy-mega": {
+    "dex": 10324,
+    "ndex": 978,
+    "speed": 92,
+    "stats": {
+      "hp": 68,
+      "atk": 65,
+      "def": 90,
+      "spa": 135,
+      "spd": 125,
+      "spe": 92
+    },
+    "bst": 575,
+    "nameZh": "超級米立龍（平挺）",
+    "nameEn": "Mega Tatsugiri (Stretchy)",
+    "types": [
+      "dragon",
+      "water"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10324.png",
+    "mega": true
+  },
   "tauros": {
     "dex": 128,
     "ndex": 128,
@@ -6430,6 +7034,28 @@
       "fighting"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10250.png",
+    "mega": false
+  },
+  "terrakion": {
+    "dex": 639,
+    "ndex": 639,
+    "speed": 108,
+    "stats": {
+      "hp": 91,
+      "atk": 129,
+      "def": 90,
+      "spa": 72,
+      "spd": 90,
+      "spe": 108
+    },
+    "bst": 580,
+    "nameZh": "代拉基翁",
+    "nameEn": "Terrakion",
+    "types": [
+      "rock",
+      "fighting"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/639.png",
     "mega": false
   },
   "thievul": {
@@ -6953,6 +7579,28 @@
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/45.png",
     "mega": false
   },
+  "virizion": {
+    "dex": 640,
+    "ndex": 640,
+    "speed": 108,
+    "stats": {
+      "hp": 91,
+      "atk": 90,
+      "def": 72,
+      "spa": 90,
+      "spd": 129,
+      "spe": 108
+    },
+    "bst": 580,
+    "nameZh": "畢力吉翁",
+    "nameEn": "Virizion",
+    "types": [
+      "grass",
+      "fighting"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/640.png",
+    "mega": false
+  },
   "vivillon": {
     "dex": 666,
     "ndex": 666,
@@ -7104,6 +7752,27 @@
       "psychic"
     ],
     "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/899.png",
+    "mega": false
+  },
+  "zangoose": {
+    "dex": 335,
+    "ndex": 335,
+    "speed": 90,
+    "stats": {
+      "hp": 73,
+      "atk": 115,
+      "def": 60,
+      "spa": 60,
+      "spd": 60,
+      "spe": 90
+    },
+    "bst": 458,
+    "nameZh": "貓鼬斬",
+    "nameEn": "Zangoose",
+    "types": [
+      "normal"
+    ],
+    "image": "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/335.png",
     "mega": false
   },
   "zoroark": {

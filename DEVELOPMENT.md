@@ -67,8 +67,9 @@ npm run build:dex  # 重新產生 src/data/pokedex.json（見下方「更新賽�
 3. 名單來源建議：《寶可夢 冠軍》賽制頁，例如 [GameWith（繁中）](https://gamewith.ai/pokemon-champions/zh-hant) 或 Serebii 的 Regulation 頁。
 4. **《冠軍》原創新 Mega**（Mega Staraptor / Scolipede / Scrafty / Eelektross / Pyroar / Malamar / Barbaracle / Dragalge / Falinks / Raichu X·Y）目前**已被 PokéAPI 收錄**（含官方立繪，速度經 Serebii 冠軍 Pokédex 交叉驗證一致），直接列在 members 即可由 `build:dex` 抓取。若日後遇到 PokéAPI 還沒收錄的條目，再手填到 `manual` 區塊（`{ dex, speed, stats:{hp,atk,def,spa,spd,spe}, bst, nameZh, nameEn, image, mega:true }`；速度題只需 `speed`，但補上 `stats`/`bst` 才能進未來的 BST 分析），`build:dex` 會合併進去。
    - 注意 PokéAPI 的 form 名細節：Pyroar 的基本型是 `pyroar-male`（非 `pyroar`）。
-5. **新賽季的標準流程**：在 `scripts/fetch-champions-roster.mjs` 補上該版本的新增集合（`MC_ADDED` 這類，來源是 Serebii `Regulation M-x → Newly Useable Pokémon`，同一種族列兩列的形態另列 `EXTRA_FORMS`）→ `node scripts/fetch-champions-roster.mjs` → `npm run build:dex` → **`node scripts/verify-champions-roster.mjs`**（唯讀；拿 Serebii 各 Regulation 頁與種族頁對帳名單與六圍，有差異就 exit 1，必須歸零才算完成）。賽季鍵依時間順序排在 `seasons.json`，`defaultSeason()` 取最後一個。
-6. **已知的 PokéAPI 與 Serebii 落差**（`build-pokedex.mjs` 的 `API_NAME` 別名，key 保持不變以維持舊成績碼的題庫排序）：`meowstic-mega` 在 PokéAPI 已改名 `meowstic-male-mega`；`floette` 在《冠軍》只有 Z-A 永恆之花形態，抓取改用 `floette-eternal`（普通形態的速度是 52，實際是 92）。Serebii 的圖鑑網址含 `.` 與 `'`（`mr.mime`、`farfetch'd`），爬索引的字元集要含這兩個，否則這些種族會被靜默丟掉。
+5. **新賽季的標準流程**：在 `scripts/fetch-champions-roster.mjs` 補上該版本的新增集合（`MD_ADDED` 這類，來源是 Serebii `Regulation M-x → Newly Useable Pokémon`，同一種族列兩列的形態另列 `EXTRA_FORMS`）→ `node scripts/fetch-champions-roster.mjs` → `npm run build:dex` → **`node scripts/verify-champions-roster.mjs`**（唯讀；拿 Serebii 各 Regulation 頁與種族頁對帳名單與六圍，有差異就 exit 1，必須歸零才算完成）。賽季鍵依時間順序排在 `seasons.json`，`defaultSeason()` 取最後一個。
+6. **已知的 PokéAPI 與 Serebii 落差**（`build-pokedex.mjs` 的 `API_NAME` 別名，key 保持不變以維持舊成績碼的題庫排序）：`meowstic-mega` 在 PokéAPI 已改名 `meowstic-male-mega`；`floette` 在《冠軍》只有 Z-A 永恆之花形態，抓取改用 `floette-eternal`（普通形態的速度是 52，實際是 92）。Serebii 的圖鑑網址含 `.` 與 `'`（`mr.mime`、`farfetch'd`），爬索引的字元集要含這兩個，否則這些種族會被靜默丟掉。甲賀忍蛙（牽絆變身，M-D 起）只差特性、六圍屬性外觀都相同，刻意不另列（`verify` 以 `isAbilityOnlyRow` 略過）。
+7. **在需要代理的環境跑腳本**（例如雲端容器）：Node 的 `fetch` 預設不走代理，加 `NODE_USE_ENV_PROXY=1`。新形態有自己的立繪時，再跑 `npm run build:colors` 補猜猜顏色題目（既有立繪的題目不變）。
 
 ## 圖片取得方式（穩定來源）
 
