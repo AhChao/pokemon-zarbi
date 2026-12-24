@@ -178,6 +178,10 @@ async function init() {
   try {
     DATA.usageData = await (await fetch('./src/data/usage.json')).json();
   } catch { /* 無 usage.json → 聯防不顯示補洞建議 */ }
+  // 猜猜顏色題庫；載入失敗只影響該模式（開局會退回首頁）。
+  try {
+    DATA.colors = await (await fetch('./src/data/colors.json')).json();
+  } catch (e) { console.error('colors load failed', e); }
   render();
 }
 setRenderer(render);

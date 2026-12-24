@@ -2,7 +2,8 @@
 // 對方打開連結後，用同樣的類型/賽季/seed 還原同一份測驗來挑戰或一起測。
 //
 // v2 格式：2 ~ mode ~ season ~ seed ~ total ~ score [ ~ difficulty ] [ ~ flag ]
-//   mode:       t = 屬性相剋, s = 種族值速度, w = 我是誰, k = 寶可夢數獨
+//   mode:       t = 屬性相剋, s = 種族值速度, w = 我是誰, k = 寶可夢數獨, c = 猜猜顏色
+//               猜猜顏色的 season 同我是誰的池鍵、難度一律附、score 一律百分制（旗標固定 C）。
 //               數獨 season 用 '-'、total 固定 9、score＝九格答對數；seed 即可重現整盤。
 //   season:     速度測驗的賽季鍵（如 m-a / m-b）；我是誰的池鍵（all / g1..g9 / hisui / 賽季鍵）；屬性測驗用 '-'
 //   total:      題數（10~20）。
@@ -16,8 +17,8 @@
 
 const VERSION = '2';
 const SEP = '~';
-const MODE_TO_CODE = { type: 't', speed: 's', who: 'w', doku: 'k' };
-const CODE_TO_MODE = { t: 'type', s: 'speed', w: 'who', k: 'doku' };
+const MODE_TO_CODE = { type: 't', speed: 's', who: 'w', doku: 'k', color: 'c' };
+const CODE_TO_MODE = { t: 'type', s: 'speed', w: 'who', k: 'doku', c: 'color' };
 const DIFF_TO_CODE = { all: 'a', veryeasy: 'v', easy: 'e', normal: 'n', medium: 'm', hard: 'h', random: 'r' };
 const CODE_TO_DIFF = { a: 'all', v: 'veryeasy', e: 'easy', n: 'normal', m: 'medium', h: 'hard', r: 'random' };
 // 計分旗標（大寫，與小寫難度碼區分）：N=正常計分（對/錯換算 100 分）、C=按字計分（我是誰）。
@@ -48,12 +49,13 @@ export function encodeResult({ mode = 'type', season = '', seed, total, score, d
   if (seed == null || seed === '') throw new Error('seed required');
   const modeCode = MODE_TO_CODE[mode] || 't';
   const seasonField = season || '-';
-  const useChar = mode === 'who' && charScore;
+  const useChar = mode === 'color' || (mode === 'who' && charScore); // score 存百分制 ×100
   const scoreField = useChar ? String(Math.round(score * 100)) : String(score);
   const parts = [VERSION, modeCode, seasonField, seed, String(total), scoreField];
   // 難度：速度非 'all'、我是誰一律（小寫）。屬性碼不附。
   if (mode === 'speed' && difficulty && difficulty !== 'all') parts.push(DIFF_TO_CODE[difficulty] || 'a');
   else if (mode === 'who') parts.push(DIFF_TO_CODE[difficulty] || 'e');
+  else if (mode === 'color') parts.push(difficulty === 'hard' ? 'h' : 'n');
   // 作答語言：我是誰一律附（對方的名字是用哪個語言答的，比較時要標示）。
   if (mode === 'who') parts.push(`L${lang === 'en' ? 'en' : 'zh'}`);
   // 計分旗標（大寫，與小寫難度碼區分）。
@@ -115,7 +117,8 @@ export function decodeResult(code) {
     const langField = mode === 'who' ? { lang: lang || 'zh' } : {};
     const charScore = flag === 'C';
     const score100 = flag === 'N';
-    if (charScore && mode !== 'who') return null;
+    if (charScore && mode !== 'who' && mode !== 'color') return null;
+    if (mode === 'color' && (!charScore || (difficulty !== 'normal' && difficulty !== 'hard'))) return null;
     if (charScore) {
       if (storedScore < 0 || storedScore > 10000) return null;
       return { mode, season, seed, total, score: storedScore / 100, difficulty, charScore: true, ...langField };

@@ -2,7 +2,7 @@
 // 把純規則（genKeyOf 的世代歸屬等）與資料查詢集中於此，view 只負責呈現。
 import { DATA } from './state.js';
 import { t } from './i18n.js';
-import { generateTypeQuiz, generateSpeedQuiz, generateWhoQuiz, DEFAULT_SPEED_DIFFICULTY, DEFAULT_WHO_DIFFICULTY } from './quiz.js';
+import { generateTypeQuiz, generateSpeedQuiz, generateWhoQuiz, generateColorQuiz, DEFAULT_SPEED_DIFFICULTY, DEFAULT_WHO_DIFFICULTY, DEFAULT_COLOR_DIFFICULTY, MAX_QUESTION_COUNT } from './quiz.js';
 
 // ── 賽季 / 測驗組裝 ──────────────────────────────────────────────
 export function seasonLabel(key) {
@@ -72,6 +72,17 @@ export function whoPool(poolKey) {
     .map((k) => ({ key: k, ...DATA.nationalDex[k] }))
     .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 }
+// ── 猜猜顏色池：沿用我是誰的範圍，只留有代表色題目的寶可夢 ─────────
+const artId = (image) => /(\d+)\.png$/.exec(image || '')?.[1];
+export function colorPool(poolKey) {
+  return whoPool(poolKey)
+    .map((p) => ({ ...p, colors: DATA.colors[artId(p.image)] }))
+    .filter((p) => p.colors);
+}
+// 題目不夠出滿一局（最大題數）的範圍不列出（目前是洗翠）。
+export function colorPoolKeys() {
+  return whoPoolKeys().filter((k) => colorPool(k).filter((p) => !p.mega).length >= MAX_QUESTION_COUNT);
+}
 export function poolLabel(poolKey) {
   if (!poolKey) return t('builder.poolLabel');
   if (poolKey === 'all') return t('v.setup.pool.all');
@@ -82,6 +93,7 @@ export function poolLabel(poolKey) {
 export function buildQuiz({ mode, season, seed, total, difficulty }) {
   if (mode === 'speed') return generateSpeedQuiz(seed, seasonPool(season), total, difficulty || DEFAULT_SPEED_DIFFICULTY);
   if (mode === 'who') return generateWhoQuiz(seed, whoPool(season), total, difficulty || DEFAULT_WHO_DIFFICULTY);
+  if (mode === 'color') return generateColorQuiz(seed, colorPool(season), total, difficulty || DEFAULT_COLOR_DIFFICULTY);
   return generateTypeQuiz(seed, total);
 }
 
@@ -96,9 +108,9 @@ export function quizLabel(mode, season, difficulty = 'all') {
     const diff = difficulty && difficulty !== 'all' ? ` · ${difficultyLabel(difficulty)}` : '';
     return t('v.setup.quizLabel', { title: t('quiz.speed.title'), detail: `${seasonLabel(season)}${diff}` });
   }
-  if (mode === 'who') {
+  if (mode === 'who' || mode === 'color') {
     const diff = difficulty ? ` · ${difficultyLabel(difficulty)}` : '';
-    return t('v.setup.quizLabel', { title: t('quiz.who.title'), detail: `${poolLabel(season)}${diff}` });
+    return t('v.setup.quizLabel', { title: t(`quiz.${mode}.title`), detail: `${poolLabel(season)}${diff}` });
   }
   return t('quiz.type.title');
 }

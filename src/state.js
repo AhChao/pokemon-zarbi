@@ -13,6 +13,7 @@ export const DATA = {
   pokedex: {},             // Champions 賽季名單（速度測驗 / 我是誰冠軍賽季池）
   seasonsData: { seasons: {} },
   nationalDex: {},         // 全國圖鑑分世代（我是誰的世代/地區池，含未進化）
+  colors: {},              // 猜猜顏色題庫：{ 立繪 id: [hex, …] }（build:colors 產）
   usageData: { list: [] }, // 當前 VGC 雙打 meta 使用率 top-50（聯防補洞建議，build:usage 產）
 };
 

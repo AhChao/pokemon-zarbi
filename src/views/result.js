@@ -1,12 +1,13 @@
 // 成績畫面與逐題檢討（buildResultSection 共用）。
+import { colorScore } from '../color.js';
 import { gaEvent, shareUrlFor } from '../core.js';
 import { formatMultiplier } from '../data/typechart.js';
 import { addHistory } from '../history.js';
 import { getLang, t } from '../i18n.js';
 import { pokeName } from '../names.js';
 import { buildQuiz, quizLabel } from '../pool.js';
-import { newSeed, scoreQuiz, whoAnswerCorrect, whoCharScore } from '../quiz.js';
-import { charPct, fmtPct, pctOf } from '../score.js';
+import { COLOR_GOOD, newSeed, scoreQuiz, whoAnswerCorrect, whoCharScore } from '../quiz.js';
+import { charPct, colorPct, fmtPct, normScoreMode, pctOf } from '../score.js';
 import { encodeResult } from '../share.js';
 import { state } from '../state.js';
 import { badge, el, esc, setView } from '../ui.js';
@@ -23,6 +24,14 @@ export function reviewItem(q, ok, userAnswer, mark, lang) {
       <img class="rv-img" alt="" src="${esc(q.image)}" />
       <span class="rv-poke">${esc(pokeName(q, lang))}${q.mega ? ' <span class="mega-tag">MEGA</span>' : ''}</span>
       <span class="rv-tail">${typed ? esc(typed) : '—'}</span>`;
+  } else if (q.mode === 'color') {
+    detail = `
+      <img class="rv-img" alt="" src="${esc(q.image)}" />
+      <span class="rv-poke">${esc(pokeName(q, lang))}${q.mega ? ' <span class="mega-tag">MEGA</span>' : ''}</span>
+      <span class="rv-tail rv-swatches">
+        <span class="rv-swatch"><i style="background:${userAnswer ? '#' + esc(userAnswer) : 'transparent'}"></i>${esc(t('v.color.yours'))}</span>
+        <span class="rv-swatch"><i style="background:#${esc(q.color)}"></i>${esc(t('v.color.answer'))}</span>
+      </span>`;
   } else if (q.mode === 'speed') {
     const [a, b] = q.pair;
     const faster = q.options[q.correctIndex];
@@ -43,7 +52,7 @@ export function reviewItem(q, ok, userAnswer, mark, lang) {
       <span class="review__mark ${markClass}">${markText}</span>
       ${detail}
     </div>`);
-  if (q.mode === 'who') {
+  if (q.mode === 'who' || q.mode === 'color') {
     const im = item.querySelector('.rv-img');
     if (im) im.onerror = () => { im.style.visibility = 'hidden'; };
   }
@@ -54,18 +63,19 @@ export function reviewItem(q, ok, userAnswer, mark, lang) {
 export function buildResultSection(quiz, answers, opts = {}) {
   const meta = opts.meta || { mode: quiz.mode || 'type', season: '', difficulty: quiz.difficulty || 'all' };
   const difficulty = meta.difficulty || 'all';
-  const sm = (meta.mode === 'who' ? meta.scoreMode : (meta.scoreMode === 'char' ? 'count' : meta.scoreMode)) || 'count';
+  const sm = normScoreMode(meta.mode, meta.scoreMode);
+  const colorMode = sm === 'color';
   const charScore = sm === 'char';
   const score100 = sm === 'normal';
-  const usePct = charScore || score100; // 顯示 /100（不計分顯示題數）
+  const usePct = charScore || score100 || colorMode; // 顯示 /100（不計分顯示題數）
   const total = quiz.count;
   const L = meta.lang || getLang(); // 這份測驗當時的作答語言
 
   const correct = scoreQuiz(quiz, answers, L);
   // 不計分/正常計分：算對幾題（正常計分換算 /100）。按字計分：各題 whoCharScore 加總換算 /100。
-  const pct = charScore ? charPct(quiz, answers, L) : (correct / total) * 100;
+  const pct = colorMode ? colorPct(quiz, answers) : charScore ? charPct(quiz, answers, L) : (correct / total) * 100;
 
-  const code = encodeResult({ mode: meta.mode, season: meta.season, seed: quiz.seed, total, score: charScore ? pct : correct, difficulty, charScore, score100, lang: L });
+  const code = encodeResult({ mode: meta.mode, season: meta.season, seed: quiz.seed, total, score: charScore || colorMode ? pct : correct, difficulty, charScore, score100, lang: L });
   const shareUrl = shareUrlFor(code);
 
   let challengeHtml = '';
@@ -88,14 +98,14 @@ export function buildResultSection(quiz, answers, opts = {}) {
   const title = opts.history ? t('v.quizview.thisRecord') : t('result.title');
   // 不計分：寫「答對 X / Y 題」；正常/按字計分：顯示 /100。
   const bigScore = usePct ? `${esc(fmtPct(pct))} / 100` : `${correct} / ${total}`;
-  const scoreSub = charScore ? t('result.scoreChar', { total }) : t('result.score', { score: correct, total });
+  const scoreSub = colorMode ? t('v.color.resultSub', { good: correct, total, min: COLOR_GOOD }) : charScore ? t('result.scoreChar', { total }) : t('result.score', { score: correct, total });
 
   const node = el(`
     <section>
       ${challengeHtml}
       <div class="card">
         <h2>${esc(title)}</h2>
-        <p class="score-sub" style="margin-bottom:4px">${esc(quizLabel(meta.mode, meta.season, difficulty))}${sm !== 'count' ? ' · ' + esc(t('score.' + sm)) : ''}</p>
+        <p class="score-sub" style="margin-bottom:4px">${esc(quizLabel(meta.mode, meta.season, difficulty))}${sm !== 'count' && !colorMode ? ' · ' + esc(t('score.' + sm)) : ''}</p>
         <div class="score-big">${bigScore}</div>
         <p class="score-sub">${esc(scoreSub)}</p>
 
@@ -118,7 +128,10 @@ export function buildResultSection(quiz, answers, opts = {}) {
 
   const reviewWrap = node.querySelector('.review');
   quiz.questions.forEach((q, i) => {
-    if (charScore && q.mode === 'who') {
+    if (q.mode === 'color') {
+      const s = colorScore(q.color, answers[i]);
+      reviewWrap.appendChild(reviewItem(q, false, answers[i], { text: String(s), tone: s >= COLOR_GOOD ? 'ok' : s >= 50 ? 'mid' : 'no' }, L));
+    } else if (charScore && q.mode === 'who') {
       const s = whoCharScore(q, answers[i], L);
       reviewWrap.appendChild(reviewItem(q, s >= 10, answers[i], { text: fmtPct(s), tone: s >= 10 ? 'ok' : s > 0 ? 'mid' : 'no' }, L));
     } else {
@@ -156,7 +169,7 @@ export function viewResult() {
   if (!state.session.saved) {
     addHistory({
       mode: meta.mode, season: meta.season, difficulty: meta.difficulty || 'all', seed: quiz.seed,
-      total, scoreMode, score: charScore ? pct : correct, answers: answers.slice(), code, ts: Date.now(), lang: meta.lang || getLang(),
+      total, scoreMode, score: charScore || scoreMode === 'color' ? pct : correct, answers: answers.slice(), code, ts: Date.now(), lang: meta.lang || getLang(),
     });
     gaEvent('quiz_finish', {
       mode: meta.mode, season: meta.season, difficulty: meta.difficulty || 'all',

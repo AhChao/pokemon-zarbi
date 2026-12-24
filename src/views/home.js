@@ -3,8 +3,8 @@ import { gaEvent, go, relTime } from '../core.js';
 import { getHistory } from '../history.js';
 import { t } from '../i18n.js';
 import { defaultSeason, defaultWhoPool, quizLabel } from '../pool.js';
-import { DEFAULT_SPEED_DIFFICULTY, DEFAULT_WHO_DIFFICULTY, newSeed } from '../quiz.js';
-import { fmtPct, pctOf } from '../score.js';
+import { DEFAULT_COLOR_DIFFICULTY, DEFAULT_SPEED_DIFFICULTY, DEFAULT_WHO_DIFFICULTY, newSeed } from '../quiz.js';
+import { fmtPct, isPctScore, pctOf } from '../score.js';
 import { decodeResult } from '../share.js';
 import { DATA, state } from '../state.js';
 import { el, esc, setView, uiIcon } from '../ui.js';
@@ -52,6 +52,14 @@ export function viewHome() {
           </span>
           <span class="hist-chevron" aria-hidden="true">›</span>
         </button>
+        <button class="quiz-card" data-pick="color">
+          <span class="quiz-card__emoji" aria-hidden="true">${uiIcon('palette')}</span>
+          <span class="quiz-card__text">
+            <span class="quiz-card__title">${esc(t('quiz.color.title'))}</span>
+            <span class="quiz-card__desc">${esc(t('quiz.color.desc'))}</span>
+          </span>
+          <span class="hist-chevron" aria-hidden="true">›</span>
+        </button>
         <button class="quiz-card" data-pick="doku">
           <span class="quiz-card__emoji" aria-hidden="true">${uiIcon('grid')}</span>
           <span class="quiz-card__text">
@@ -91,6 +99,7 @@ export function viewHome() {
       let season = '', difficulty = 'all';
       if (mode === 'speed') { season = defaultSeason(); difficulty = DEFAULT_SPEED_DIFFICULTY; }
       else if (mode === 'who') { season = defaultWhoPool(); difficulty = DEFAULT_WHO_DIFFICULTY; }
+      else if (mode === 'color') { season = defaultWhoPool(); difficulty = DEFAULT_COLOR_DIFFICULTY; }
       state.setupState = { mode, season, difficulty, seed: newSeed() };
       go('#/setup');
     };
@@ -121,10 +130,10 @@ export function viewHome() {
   if (histWrap) {
     history.forEach((rec) => {
       const rsm = rec.scoreMode || 'count';
-      const usePct = rsm === 'char' || rsm === 'normal';
-      const pct = pctOf({ charScore: rsm === 'char', score: rec.score, total: rec.total });
+      const usePct = isPctScore(rsm) || rsm === 'normal';
+      const pct = pctOf({ charScore: isPctScore(rsm), score: rec.score, total: rec.total });
       const tone = pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'bad';
-      const label = quizLabel(rec.mode || 'type', rec.season || '', rec.difficulty || 'all') + (rsm !== 'count' ? ' · ' + t('score.' + rsm) : '');
+      const label = quizLabel(rec.mode || 'type', rec.season || '', rec.difficulty || 'all') + (rsm !== 'count' && rsm !== 'color' ? ' · ' + t('score.' + rsm) : '');
       const scoreText = usePct ? fmtPct(pct) : `${rec.score}/${rec.total}`;
       const item = el(`
         <button class="hist-item" type="button">
