@@ -11653,7 +11653,7 @@
   },
   "espathra": {
     "ndex": 956,
-    "nameZh": "超能艷鴕",
+    "nameZh": "超能豔鴕",
     "nameEn": "Espathra",
     "types": [
       "psychic"
@@ -11906,8 +11906,8 @@
   },
   "tatsugiri-curly-mega": {
     "ndex": 978,
-    "nameZh": "超級米立龍",
-    "nameEn": "Mega Tatsugiri",
+    "nameZh": "超級米立龍（上弓）",
+    "nameEn": "Mega Tatsugiri (Curly)",
     "types": [
       "dragon",
       "water"
@@ -11917,8 +11917,8 @@
   },
   "tatsugiri-droopy-mega": {
     "ndex": 978,
-    "nameZh": "超級米立龍",
-    "nameEn": "Mega Tatsugiri",
+    "nameZh": "超級米立龍（下垂）",
+    "nameEn": "Mega Tatsugiri (Droopy)",
     "types": [
       "dragon",
       "water"
@@ -11928,8 +11928,8 @@
   },
   "tatsugiri-stretchy-mega": {
     "ndex": 978,
-    "nameZh": "超級米立龍",
-    "nameEn": "Mega Tatsugiri",
+    "nameZh": "超級米立龍（平挺）",
+    "nameEn": "Mega Tatsugiri (Stretchy)",
     "types": [
       "dragon",
       "water"
@@ -11982,7 +11982,7 @@
   },
   "kingambit": {
     "ndex": 983,
-    "nameZh": "仆刀將軍",
+    "nameZh": "仆斬將軍",
     "nameEn": "Kingambit",
     "types": [
       "dark",
@@ -12420,7 +12420,7 @@
   },
   "iron-boulder": {
     "ndex": 1022,
-    "nameZh": "铁磐岩",
+    "nameZh": "鐵磐岩",
     "nameEn": "Iron Boulder",
     "types": [
       "rock",
@@ -12431,7 +12431,7 @@
   },
   "iron-crown": {
     "ndex": 1023,
-    "nameZh": "铁头壳",
+    "nameZh": "鐵頭殼",
     "nameEn": "Iron Crown",
     "types": [
       "steel",

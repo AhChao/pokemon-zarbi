@@ -1,3 +1,4 @@
+import { formName } from '../scripts/formname.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { whoAnswerCorrect, whoCharScore, whoBaseName, normalizeFor } from '../src/quiz.js';
@@ -140,4 +141,12 @@ test('地區前綴：提示一律露出且不用打；圈圈不計前綴與括�
   assert.equal(whoHint(v, 'hard', 'zh').includes('○'), false);
   const ind = { key: 'indeedee-male', nameZh: '愛管侍（雄性）', nameEn: 'Indeedee (Male)' };
   assert.equal((whoHint(ind, 'normal', 'zh').match(/○/g) || []).length, 3);
+});
+
+test('米立龍：三種姿勢的 Mega 有各自的名字，作答時姿勢可省略', () => {
+  assert.deepEqual(formName('tatsugiri-droopy-mega', '米立龍', 'Tatsugiri'), { zh: '超級米立龍（下垂）', en: 'Mega Tatsugiri (Droopy)', mega: true });
+  assert.deepEqual(formName('charizard-mega-x', '噴火龍', 'Charizard'), { zh: '超級噴火龍X', en: 'Mega Charizard X', mega: true });
+  const q = { key: 'tatsugiri-droopy-mega', nameZh: '超級米立龍（下垂）', nameEn: 'Mega Tatsugiri (Droopy)', mega: true };
+  for (const a of ['米立龍', '超級米立龍', '超級米立龍（下垂）']) assert.equal(whoAnswerCorrect(q, a, 'hard', 'zh'), true, a);
+  for (const a of ['tatsugiri', 'Mega Tatsugiri']) assert.equal(whoAnswerCorrect(q, a, 'hard', 'en'), true, a);
 });

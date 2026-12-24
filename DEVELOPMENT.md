@@ -29,8 +29,8 @@ npm run build:dex  # 重新產生 src/data/pokedex.json（見下方「更新賽�
 | `src/data/seasons.json` | **賽季名單**（手動維護）：每賽季的寶可夢 form 名清單 + `manual` 手動條目 |
 | `src/data/pokedex.json` | 由 `build:dex` 產生（**Champions 賽季名單**）：每隻的速度、**完整種族值 `stats{hp,atk,def,spa,spd,spe}` 與 `bst`**、中/英名、`types`（屬性，供圖鑑過濾）、立繪 URL、是否 Mega、`dex`（form id）、`ndex`（種族國家圖鑑編號）。速度測驗 / 我是誰「冠軍賽季」/ 圖鑑「賽制」吃這份 |
 | `src/data/dex-national.json` | 由 `build:national` 產生（**全國圖鑑分世代**，含未進化）：`{ndex, nameZh, nameEn, types, mega, image}`。我是誰的世代/地區池與圖鑑「世代/地區」吃這份，與賽季名單脫鉤（所以第一世代有小火龍/火恐龍，不只噴火龍） |
-| `src/data/usage.json` | 由 `build:usage` 產生（**當前 VGC 雙打 meta 使用率 top-50**）：每隻 `{key, ndex, nameZh, types, usagePct, moveTypes, moves[]}`。聯防工具「我的隊伍」模式的**補洞建議** section 吃這份；載入失敗則該 section 靜默不顯示 |
-| `scripts/build-usage.mjs` | 抓 [Champions Lab](https://championslab.xyz) 開源資料（`simulation-data.ts` 排名／`usage-data.ts` 配招／`move-data.ts` 招式屬性）→ 取 top-50 → 併 `pokedex.json` 屬性 → 中文招名再從 **PokéAPI `/move` 的 `zh-Hant`** 補（404 回退英文並記 log）→ 產 `usage.json`。**Champions Lab 內容用鎖定欄位 regex 解析、不執行遠端**（不 eval）。Champions Lab 標 MIT，致謝見下方授權段 |
+| `src/data/usage.json` | 由 `build:usage` 產生（**當前 VGC 雙打 meta 使用率 top-50**）：每隻 `{key, ndex, nameZh, types, usagePct, moveTypes, moves[]}`（`usagePct` = 有多少 % 的隊伍帶這隻）。聯防工具「我的隊伍」模式的**補洞建議** section 吃這份；載入失敗則該 section 靜默不顯示 |
+| `scripts/build-usage.mjs` | 抓 Smogon 的 Pokémon Showdown 月統計（[pkmn/smogon](https://github.com/pkmn/smogon) 鏡像 `gen9championsvgc2026.json`）→ 取 top-50 → 併 `pokedex.json` 屬性 → 招式屬性／分類／中文名從 **PokéAPI `/move`** 補。只收至少一成使用者會帶的攻擊招；自動判斷統計涵蓋到哪個賽制寫進 `season`；進得了榜但對不到 form 的會列出供覆核。Smogon 月初更新，**換賽制後的下個月初要重跑** |
 | `scripts/build-national-dex.mjs` | 爬 PokéAPI `/generation/{1..9}` → 每代 species 的預設形態 + Mega + 地區形態，產 `dex-national.json`（跳過 Gmax 等其他形態）|
 | `scripts/formname.mjs` | 形態顯示名共用工具（Mega「超級…X/Y/Z」、地區形態「阿羅拉/伽勒爾/洗翠/帕底亞…」、帕底亞肯泰羅 breed「鬥戰/火炎/流水種」），`build:dex` 與 `build:national` 共用避免命名漂移 |
 | `scripts/build-pokedex.mjs` | 讀 seasons.json → 抓 PokéAPI → 產 pokedex.json（離線執行）。Mega 中文名用**官方格式**「超級」+ 名稱（+ X/Y/Z，無空格，如 `超級噴火龍Y`）；**地區形態**（PokéAPI 種族名各形態共用）自行加前綴：中文 `阿羅拉/伽勒爾/洗翠/帕底亞`、英文 `Alolan/Galarian/Hisuian/Paldean`（如 `ninetales-alola` → 阿羅拉九尾） |
@@ -67,8 +67,9 @@ npm run build:dex  # 重新產生 src/data/pokedex.json（見下方「更新賽�
 3. 名單來源建議：《寶可夢 冠軍》賽制頁，例如 [GameWith（繁中）](https://gamewith.ai/pokemon-champions/zh-hant) 或 Serebii 的 Regulation 頁。
 4. **《冠軍》原創新 Mega**（Mega Staraptor / Scolipede / Scrafty / Eelektross / Pyroar / Malamar / Barbaracle / Dragalge / Falinks / Raichu X·Y）目前**已被 PokéAPI 收錄**（含官方立繪，速度經 Serebii 冠軍 Pokédex 交叉驗證一致），直接列在 members 即可由 `build:dex` 抓取。若日後遇到 PokéAPI 還沒收錄的條目，再手填到 `manual` 區塊（`{ dex, speed, stats:{hp,atk,def,spa,spd,spe}, bst, nameZh, nameEn, image, mega:true }`；速度題只需 `speed`，但補上 `stats`/`bst` 才能進未來的 BST 分析），`build:dex` 會合併進去。
    - 注意 PokéAPI 的 form 名細節：Pyroar 的基本型是 `pyroar-male`（非 `pyroar`）。
-5. **新賽季的標準流程**：在 `scripts/fetch-champions-roster.mjs` 補上該版本的新增集合（`MC_ADDED` 這類，來源是 Serebii `Regulation M-x → Newly Useable Pokémon`，同一種族列兩列的形態另列 `EXTRA_FORMS`）→ `node scripts/fetch-champions-roster.mjs` → `npm run build:dex` → **`node scripts/verify-champions-roster.mjs`**（唯讀；拿 Serebii 各 Regulation 頁與種族頁對帳名單與六圍，有差異就 exit 1，必須歸零才算完成）。賽季鍵依時間順序排在 `seasons.json`，`defaultSeason()` 取最後一個。
-6. **已知的 PokéAPI 與 Serebii 落差**（`build-pokedex.mjs` 的 `API_NAME` 別名，key 保持不變以維持舊成績碼的題庫排序）：`meowstic-mega` 在 PokéAPI 已改名 `meowstic-male-mega`；`floette` 在《冠軍》只有 Z-A 永恆之花形態，抓取改用 `floette-eternal`（普通形態的速度是 52，實際是 92）。Serebii 的圖鑑網址含 `.` 與 `'`（`mr.mime`、`farfetch'd`），爬索引的字元集要含這兩個，否則這些種族會被靜默丟掉。
+5. **新賽季的標準流程**：在 `scripts/fetch-champions-roster.mjs` 補上該版本的新增集合（`MD_ADDED` 這類，來源是 Serebii `Regulation M-x → Newly Useable Pokémon`，同一種族列兩列的形態另列 `EXTRA_FORMS`）→ `node scripts/fetch-champions-roster.mjs` → `npm run build:dex` → **`node scripts/verify-champions-roster.mjs`**（唯讀；拿 Serebii 各 Regulation 頁與種族頁對帳名單與六圍，有差異就 exit 1，必須歸零才算完成）。賽季鍵依時間順序排在 `seasons.json`，`defaultSeason()` 取最後一個。
+6. **已知的 PokéAPI 與 Serebii 落差**（`build-pokedex.mjs` 的 `API_NAME` 別名，key 保持不變以維持舊成績碼的題庫排序）：`meowstic-mega` 在 PokéAPI 已改名 `meowstic-male-mega`；`floette` 在《冠軍》只有 Z-A 永恆之花形態，抓取改用 `floette-eternal`（普通形態的速度是 52，實際是 92）。Serebii 的圖鑑網址含 `.` 與 `'`（`mr.mime`、`farfetch'd`），爬索引的字元集要含這兩個，否則這些種族會被靜默丟掉。甲賀忍蛙（牽絆變身，M-D 起）只差特性、六圍屬性外觀都相同，刻意不另列（`verify` 以 `isAbilityOnlyRow` 略過）。
+7. **在需要代理的環境跑腳本**（例如雲端容器）：Node 的 `fetch` 預設不走代理，加 `NODE_USE_ENV_PROXY=1`。新形態有自己的立繪時，再跑 `npm run build:colors` 補猜猜顏色題目（既有立繪的題目不變）。
 
 ## 圖片取得方式（穩定來源）
 
@@ -111,6 +112,6 @@ gh api -X POST repos/AhChao/pokemon-zarbi/pages -f build_type=workflow
 - **屬性符號 `assets/types/*.svg`**：來自 [duiker101/pokemon-type-svg-icons](https://github.com/duiker101/pokemon-type-svg-icons)。**該 repo 沒有正式 LICENSE 檔**（GitHub license API 回 404），README 僅寫 “for any use”，原始設計出自 [Dribbble「Pokedex iOS app」](https://dribbble.com/shots/4862612)。屬性符號本身是遊戲官方圖像，無論誰重繪都回溯 TPC，與其餘 Pokémon IP 同受 README 免責涵蓋。
   - ponytail: 替代評估（另案）——找一套有明確 CC0/MIT LICENSE、視覺可接受的 18 屬性符號 drop-in，經 Steven 拍板後再換，以消除此處唯一的授權留白。
 - **賽制名單**：人工參考 GameWith / Serebii（見「更新賽季名單」）。
-- **使用率 meta（build 進 `usage.json`）**：來自 [Champions Lab](https://championslab.xyz)（[GitHub](https://github.com/Andrew21P/ChampionsLab)）。README 與徽章標 **MIT**、文中明示「fully open source under the MIT license, you can fork it」，**惟 repo 內缺實際 `LICENSE` 檔**（GitHub license API 回 404、第 184 行連到不存在的檔）。依其明示授權以**署名重用**（致謝列入 `README.md`）；資料為 VGC 雙打 ranked+賽事+模擬的混合快照，非 in-game 即時。判讀詳見授權留白同 duiker101 一案。
+- **使用率 meta（build 進 `usage.json`）**：來自 [Smogon](https://www.smogon.com/stats/) 的 Pokémon Showdown 統計，經 [pkmn/smogon](https://github.com/pkmn/smogon) 鏡像取得。該 repo README 明示彙總統計「freely available in the public domain」（程式碼 MIT；配招文章與分析另屬 Smogon 著作，本專案不使用）。2026-12 前用的 Champions Lab 因 GitHub 原始檔已下架而停用。
 - **屬性色與寶可夢相關內容**：版權與商標屬 Nintendo / Game Freak / The Pokémon Company。
 - **原創素材**：左上 logo 與 favicon（`assets/ui/logo-unown.svg`、`assets/ui/favicon.svg`）為原創的「未知圖騰 U 形」風格化造型，把單眼換成問號以呼應快問快答；採本專案 MIT 授權。

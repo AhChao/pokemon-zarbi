@@ -7,7 +7,7 @@ import { badge, el, esc, typeIcon } from '../ui.js';
 
 
 
-// 從 meta top-50（Champions Lab, VGC 雙打）挑最能補本隊攻守破洞的人，並點名補哪一招。
+// 從 meta top-50（Smogon 統計, VGC 雙打）挑最能補本隊攻守破洞的人，並點名補哪一招。
 // 防守補＝候選屬性抵抗（≤0.5×）某防守洞；攻擊補＝候選某招（含本系 STAB）打某攻擊洞 ≥2×。
 // 綜合分 = 防守補數 + 攻擊補數，兩邊都補再 ×1.5（優先度更高）。取 top 5。
 export function buildUsageRecommender(defHoles, offHoles) {
@@ -67,6 +67,6 @@ export function buildUsageRecommender(defHoles, offHoles) {
     row.appendChild(body);
     card.appendChild(row);
   });
-  card.insertAdjacentHTML('beforeend', `<p class="ct-rec__src">${esc(t('chart.tool.team.recSrc'))}</p>`);
+  card.insertAdjacentHTML('beforeend', `<p class="ct-rec__src">${esc(t('chart.tool.team.recSrc', { season: (DATA.usageData.season || '').toUpperCase(), date: DATA.usageData.fetchedAt || '' }))}</p>`);
   return card;
 }

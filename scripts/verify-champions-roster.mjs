@@ -17,6 +17,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SEREBII = 'https://www.serebii.net';
 const UA = { 'User-Agent': 'Mozilla/5.0' };
 const CONCURRENCY = 6;
+// 只差特性、六圍屬性外觀都相同而刻意不另列的項目（甲賀忍蛙・牽絆變身）。
+const isAbilityOnlyRow = (r) => r.dex === 658 && r.name.includes('Battle Bond');
 
 const getText = async (url) => {
   const res = await fetch(url, { headers: UA });
@@ -37,9 +39,9 @@ async function regulationRows(season) {
   const rows = [];
   for (let i = start; i < L.length - 1; i++) {
     if (L[i] === 'Newly Added Items' || L[i] === 'Game Names') break;
-    if (/^#\d{4}$/.test(L[i])) { rows.push({ dex: Number(L[i].slice(1)), name: L[i + 1] }); i++; }
+    if (/^#\d{4}$/.test(L[i])) { rows.push({ dex: Number(L[i].slice(1)), name: L[i + 2]?.startsWith('(') ? `${L[i + 1]} ${L[i + 2]}` : L[i + 1] }); i++; }
   }
-  return rows;
+  return rows.filter((r) => !isAbilityOnlyRow(r));
 }
 
 const parseBlocks = (html) => {
