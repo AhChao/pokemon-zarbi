@@ -30,6 +30,7 @@ const UI_ICONS = {
   search: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></g>',
   up: '<path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>',
   grid: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></g>',
+  palette: '<path fill="currentColor" fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 0 0 0 19c1.4 0 2.2-1 2.2-2.1 0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.2 0-1 .8-1.7 1.8-1.7h2.1a4.6 4.6 0 0 0 4.4-4.7C21.5 6 17.2 2.5 12 2.5ZM6.8 13.2a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm4.9 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4.3a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/>',
   close: '<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>',
   info: '<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/><path fill="currentColor" d="M11 10.6h2v6.4h-2z"/>',
   eye: '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></g>',
@@ -121,12 +122,14 @@ export function loadWhoImage(node, q, hint, opts = {}) {
 // 前端外觀完全不變（new Image() 不進 DOM），只是觸發瀏覽器下載。
 const prefetchedImgs = new Set();
 const prefetchKeep = []; // 保留 Image 參考，避免下載中被 GC
-export function prefetchImages(urls) {
+// cors：之後要讀像素（猜猜顏色）的圖，須用同樣的 crossOrigin 載入才會命中快取。
+export function prefetchImages(urls, { cors = false } = {}) {
   for (const u of urls) {
     if (!u || prefetchedImgs.has(u)) continue;
     prefetchedImgs.add(u);
     const im = new Image();
     im.decoding = 'async';
+    if (cors) im.crossOrigin = 'anonymous';
     im.src = u;
     prefetchKeep.push(im);
     if (prefetchKeep.length > 80) prefetchKeep.shift();

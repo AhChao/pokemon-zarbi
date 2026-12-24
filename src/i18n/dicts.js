@@ -21,6 +21,8 @@ import zh_coverage from './zh/coverage.js';
 import en_coverage from './en/coverage.js';
 import zh_doku from './zh/doku.js';
 import en_doku from './en/doku.js';
+import zh_color from './zh/color.js';
+import en_color from './en/color.js';
 import zh_shell from './zh/shell.js';
 import en_shell from './en/shell.js';
 
@@ -36,6 +38,7 @@ export const AREAS = [
   { name: 'chart', zh: zh_chart, en: en_chart },
   { name: 'coverage', zh: zh_coverage, en: en_coverage },
   { name: 'doku', zh: zh_doku, en: en_doku },
+  { name: 'color', zh: zh_color, en: en_color },
   { name: 'shell', zh: zh_shell, en: en_shell },
 ];
 

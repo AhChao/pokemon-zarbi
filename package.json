@@ -9,6 +9,7 @@
     "dev": "node scripts/dev-server.mjs 4173",
     "build:dex": "node scripts/build-pokedex.mjs",
     "build:national": "node scripts/build-national-dex.mjs",
+    "build:colors": "node scripts/build-colors.mjs",
     "build:usage": "node scripts/build-usage.mjs"
   },
   "license": "MIT"

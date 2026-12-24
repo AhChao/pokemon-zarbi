@@ -3,6 +3,7 @@
 
 import { TYPES, multiplier } from './data/typechart.js';
 import { hashSeed, makeRng, makeRandom } from './rng.js';
+import { colorScore } from './color.js';
 import { normalizeNameEn, regionPrefixFor, megaForms, stripQualifier, targetName, normLang } from './who-lang.js';
 
 export const DEFAULT_QUESTION_COUNT = 10;
@@ -27,6 +28,12 @@ export const DEFAULT_SPEED_DIFFICULTY = 'easy';
 //   hard     = 含 Mega，黑影，無提示
 export const WHO_DIFFICULTIES = ['veryeasy', 'easy', 'normal', 'hard'];
 export const DEFAULT_WHO_DIFFICULTY = 'easy';
+
+// 「猜猜顏色」難度：
+//   normal = 不含 Mega，遮色區以外保留原色
+//   hard   = 含 Mega，遮色區以外轉灰階（沒有其他顏色可參考）
+export const COLOR_DIFFICULTIES = ['normal', 'hard'];
+export const DEFAULT_COLOR_DIFFICULTY = 'normal';
 const DIFFICULTY_BANDS = {
   all: { min: 1, max: Infinity },
   easy: { min: 20, max: Infinity },
@@ -144,6 +151,19 @@ export function generateWhoQuizFromKeys(seed, pool, difficulty = DEFAULT_WHO_DIF
   return { mode: 'who', seed: String(seed), difficulty, count: questions.length, questions };
 }
 
+// 猜猜顏色：每隻寶可夢最多出一題，隨機挑牠的一個代表色。pool 每筆需 key/nameZh/nameEn/image/mega/colors(hex[])。
+export function generateColorQuiz(seed, pool, count = DEFAULT_QUESTION_COUNT, difficulty = DEFAULT_COLOR_DIFFICULTY) {
+  const allowMega = difficulty === 'hard';
+  const usable = (Array.isArray(pool) ? pool : []).filter((p) => p.colors?.length && (allowMega || !p.mega));
+  if (usable.length < 1) throw new Error('color quiz needs at least 1 pokemon in pool');
+  const rand = makeRandom(makeRng(hashSeed(String(seed))));
+  const questions = rand.shuffle(usable).slice(0, count).map((p, i) => ({
+    id: i, mode: 'color', key: p.key, nameZh: p.nameZh, nameEn: p.nameEn, image: p.image, mega: !!p.mega,
+    color: rand.pick(p.colors),
+  }));
+  return { mode: 'color', seed: String(seed), difficulty, count: questions.length, questions };
+}
+
 // 羅馬數字（U+2160–U+217B，含大小寫）→ 阿拉伯數字：讓「多邊獸Ⅱ」可以打「2」。
 const ROMAN_NUM = {
   'Ⅰ': '1', 'Ⅱ': '2', 'Ⅲ': '3', 'Ⅳ': '4', 'Ⅴ': '5', 'Ⅵ': '6',
@@ -249,11 +269,15 @@ export function scoreQuizChar(quiz, answers, lang = quiz.lang || 'zh') {
   return quiz.questions.reduce((s, q, i) => s + whoCharScore(q, answers[i], lang), 0);
 }
 
-// 計分：選擇題比對選項索引；我是誰比對輸入文字。
+// 猜猜顏色：單題達這個分數算「很接近」（結果頁與統計用）。
+export const COLOR_GOOD = 80;
+
+// 計分：選擇題比對選項索引；我是誰比對輸入文字；猜猜顏色數「很接近」的題數。
 export function scoreQuiz(quiz, answers, lang = quiz.lang || 'zh') {
   let correct = 0;
   quiz.questions.forEach((q, i) => {
     if (q.mode === 'who') { if (whoAnswerCorrect(q, answers[i], quiz.difficulty, lang)) correct++; }
+    else if (q.mode === 'color') { if (colorScore(q.color, answers[i]) >= COLOR_GOOD) correct++; }
     else if (answers[i] === q.correctIndex) correct++;
   });
   return correct;

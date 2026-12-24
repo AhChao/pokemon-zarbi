@@ -1120,3 +1120,45 @@ body.modal-open { overflow: hidden; }
 .doku-result-name { font-weight: 700; }
 .doku-result-name .mega-tag { margin-left: 4px; }
 .doku-result-en { margin-left: auto; color: var(--c-muted); font-size: .8rem; }
+
+/* ── 猜猜顏色 ─────────────────────────────────────────────────
+   立繪底色固定中性淺灰（亮/暗主題皆同），避免背景色影響對顏色的判斷。 */
+.color-prompt { color: var(--c-text); font-weight: 700; margin: 4px 0 12px; }
+.color-stage { display: flex; justify-content: center; gap: 10px; }
+.color-art {
+  position: relative; margin: 0; aspect-ratio: 1 / 1;
+  width: 72%; width: min(82%, 38dvh); max-width: 320px;
+  background: #f2f3f5; border: 1px solid var(--c-border); border-radius: var(--radius);
+}
+.color-art canvas, .color-art img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 5%; box-sizing: border-box; }
+.who-loading .color-art canvas { visibility: hidden; }
+.color-stage.is-revealed { margin-bottom: 34px; }
+.color-stage.is-revealed .color-art { flex: 1 1 0; width: auto; }
+.color-art figcaption {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px);
+  display: flex; align-items: center; justify-content: center; gap: 6px; font-size: .9rem; font-weight: 700;
+}
+.color-art figcaption i, .rv-swatch i { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--c-border); flex: 0 0 auto; }
+.color-fail { text-align: center; color: var(--c-muted); font-size: .9rem; margin: 10px 0 0; }
+.color-picker { max-width: 420px; margin: 16px auto 0; display: grid; gap: 14px; }
+.color-pad, .color-hue {
+  position: relative; border-radius: var(--radius-sm); border: 1px solid var(--c-border);
+  touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none;
+}
+.color-pad:focus-visible, .color-hue:focus-visible { outline: 3px solid var(--c-primary); outline-offset: 3px; }
+.color-pad {
+  height: 170px; height: clamp(130px, 22dvh, 200px);
+  background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent), var(--hue, #f00);
+}
+.color-hue { height: 30px; background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.color-knob {
+  position: absolute; width: 26px; height: 26px; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  border: 3px solid #fff; box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .55), 0 2px 5px rgba(0, 0, 0, .3);
+}
+.color-send { display: flex; gap: 10px; align-items: stretch; }
+.color-send .btn { flex: 1; margin: 0; }
+.color-now { flex: 0 0 56px; border-radius: var(--radius-sm); border: 2px dashed var(--c-border); }
+.color-now.is-set { border-style: solid; }
+.color-score { font-size: 1.6rem; }
+.rv-swatches { display: flex; gap: 10px; }
+.rv-swatch { display: flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 400; color: var(--c-muted); white-space: nowrap; }

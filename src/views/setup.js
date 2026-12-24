@@ -1,9 +1,9 @@
 // 準備畫面：選賽季/範圍/難度/題數/計分，顯示本局題目碼。
 import { gaEvent, go, shareUrlFor } from '../core.js';
 import { getLang, t } from '../i18n.js';
-import { defaultSeason, defaultWhoPool, difficultyLabel, poolLabel, seasonKeys, seasonLabel, whoPoolKeys } from '../pool.js';
-import { DEFAULT_QUESTION_COUNT, DEFAULT_SPEED_DIFFICULTY, DEFAULT_WHO_DIFFICULTY, MAX_QUESTION_COUNT, MIN_QUESTION_COUNT, SPEED_DIFFICULTIES, WHO_DIFFICULTIES, newSeed } from '../quiz.js';
-import { scoreModesFor } from '../score.js';
+import { colorPoolKeys, defaultSeason, defaultWhoPool, difficultyLabel, poolLabel, seasonKeys, seasonLabel, whoPoolKeys } from '../pool.js';
+import { COLOR_DIFFICULTIES, DEFAULT_COLOR_DIFFICULTY, DEFAULT_QUESTION_COUNT, DEFAULT_SPEED_DIFFICULTY, DEFAULT_WHO_DIFFICULTY, MAX_QUESTION_COUNT, MIN_QUESTION_COUNT, SPEED_DIFFICULTIES, WHO_DIFFICULTIES, newSeed } from '../quiz.js';
+import { normScoreMode, scoreModesFor } from '../score.js';
 import { encodeResult } from '../share.js';
 import { state } from '../state.js';
 import { clamp, el, esc, setView } from '../ui.js';
@@ -22,10 +22,13 @@ export function viewSetup() {
   } else if (mode === 'who') {
     if (!state.setupState.season) state.setupState.season = defaultWhoPool();
     if (!state.setupState.difficulty) state.setupState.difficulty = DEFAULT_WHO_DIFFICULTY;
+  } else if (mode === 'color') {
+    if (!state.setupState.season) state.setupState.season = defaultWhoPool();
+    if (!state.setupState.difficulty) state.setupState.difficulty = DEFAULT_COLOR_DIFFICULTY;
   }
   if (state.setupState.count == null) state.setupState.count = DEFAULT_QUESTION_COUNT;
-  if (state.setupState.scoreMode == null) state.setupState.scoreMode = 'count';
-  if (mode !== 'who' && state.setupState.scoreMode === 'char') state.setupState.scoreMode = 'count';
+  state.setupState.scoreMode = normScoreMode(mode, state.setupState.scoreMode);
+  const hasPool = mode === 'who' || mode === 'color'; // 選世代／地區／賽季範圍的模式
   const season = mode === 'type' ? '' : state.setupState.season;
   const difficulty = mode === 'type' ? 'all' : state.setupState.difficulty;
   const seed = state.setupState.seed;
@@ -39,7 +42,7 @@ export function viewSetup() {
   const url = shareUrlFor(code);
   const title = t(`quiz.${mode}.title`);
   const desc = t(`quiz.${mode}.desc`);
-  const noteKey = mode === 'who' ? `who.difficulty.${difficulty}.note` : `difficulty.${difficulty}.note`;
+  const noteKey = mode === 'color' ? `v.color.difficulty.${difficulty}.note` : mode === 'who' ? `who.difficulty.${difficulty}.note` : `difficulty.${difficulty}.note`;
 
   const node = el(`
     <section class="card">
@@ -49,16 +52,16 @@ export function viewSetup() {
       ${mode === 'speed' ? `
       <p class="label">${esc(t('setup.season'))}</p>
       <div class="season-pick"></div>` : ''}
-      ${mode === 'who' ? `
+      ${hasPool ? `
       <p class="label">${esc(t('setup.pool'))}</p>
       <div class="pool-pick tab-scroll"></div>` : ''}
-      ${mode === 'speed' || mode === 'who' ? `
+      ${mode === 'speed' || hasPool ? `
       <p class="label">${esc(t('setup.difficulty'))}</p>
       <div class="difficulty-pick tab-scroll"></div>
       <p class="muted">${esc(t(noteKey))}</p>` : ''}
 
       <p class="label">${esc(t('setup.scoreMode'))}</p>
-      <div class="difficulty-pick tab-scroll" data-scoremodes></div>
+      ${scoreModesFor(mode).length > 1 ? '<div class="difficulty-pick tab-scroll" data-scoremodes></div>' : ''}
       <p class="muted">${esc(t(`score.${scoreMode}.note`))}</p>
 
       <p class="label">${esc(t('setup.count'))}</p>
@@ -107,21 +110,23 @@ export function viewSetup() {
     });
   }
 
-  if (mode === 'who') {
+  if (hasPool) {
     const poolWrap = node.querySelector('.pool-pick');
-    whoPoolKeys().forEach((pk) => {
+    (mode === 'color' ? colorPoolKeys() : whoPoolKeys()).forEach((pk) => {
       const b = el(`<button class="season-btn" aria-pressed="${season === pk}">${esc(poolLabel(pk))}</button>`);
       b.onclick = () => { state.setupState.season = pk; viewSetup(); };
       poolWrap.appendChild(b);
     });
 
     const diffWrap = node.querySelector('.difficulty-pick');
-    WHO_DIFFICULTIES.forEach((d) => {
+    (mode === 'color' ? COLOR_DIFFICULTIES : WHO_DIFFICULTIES).forEach((d) => {
       const b = el(`<button class="season-btn" aria-pressed="${difficulty === d}">${esc(difficultyLabel(d))}</button>`);
       b.onclick = () => { state.setupState.difficulty = d; viewSetup(); };
       diffWrap.appendChild(b);
     });
+  }
 
+  if (mode === 'who') {
     // 寶可夢大師模式 + 出題模式入口（衍生玩法）：放到「換一份題目」連結之下。
     const masterWrap = el(`
       <div class="master-entry">

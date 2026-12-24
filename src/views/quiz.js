@@ -5,8 +5,10 @@ import { getLang, t } from '../i18n.js';
 import { pokeName } from '../names.js';
 import { buildQuiz } from '../pool.js';
 import { DEFAULT_QUESTION_COUNT, MAX_QUESTION_COUNT, MIN_QUESTION_COUNT, whoAnswerCorrect } from '../quiz.js';
+import { normScoreMode } from '../score.js';
 import { state } from '../state.js';
 import { badge, clamp, el, esc, frameFill, keepInputVisible, loadWhoImage, pokeballSvg, prefetchImages, setView, uiIcon } from '../ui.js';
+import { mountColor } from './color.js';
 import { viewHome } from './home.js';
 import { whoHint } from '../who.js';
 
@@ -14,8 +16,7 @@ import { whoHint } from '../who.js';
 // ── 開始測驗 ────────────────────────────────────────────────────
 export function startQuiz({ mode = 'type', season = '', seed, difficulty = 'all', count = DEFAULT_QUESTION_COUNT, scoreMode = 'count', challenge = null }) {
   const total = clamp(challenge ? challenge.total : count, MIN_QUESTION_COUNT, MAX_QUESTION_COUNT);
-  let sm = challenge ? (challenge.charScore ? 'char' : challenge.score100 ? 'normal' : 'count') : scoreMode;
-  if (mode !== 'who' && sm === 'char') sm = 'count';
+  const sm = normScoreMode(mode, challenge ? (challenge.charScore ? 'char' : challenge.score100 ? 'normal' : 'count') : scoreMode);
   let quiz;
   try {
     quiz = buildQuiz({ mode, season, seed, total, difficulty });
@@ -26,6 +27,7 @@ export function startQuiz({ mode = 'type', season = '', seed, difficulty = 'all'
   state.session = { quiz, answers: [], index: 0, locked: false, challenge, saved: false, meta: { mode, season, difficulty, count: total, scoreMode: sm, lang: getLang() } };
   // 一開局就背景預載全部題目立繪（我是誰黑影、速度題兩隻），之後換題免等。
   if (mode === 'who') prefetchImages(quiz.questions.map((q) => q.image));
+  else if (mode === 'color') prefetchImages(quiz.questions.map((q) => q.image), { cors: true });
   else if (mode === 'speed') prefetchImages(quiz.questions.flatMap((q) => q.options.map((o) => o.image)));
   gaEvent('quiz_start', { mode, season, difficulty, count: total, score_mode: sm, is_challenge: !!challenge });
   go('#/quiz');
@@ -97,6 +99,8 @@ export function viewQuiz() {
     const submit = () => answerWho(input.value, node);
     body.querySelector('[data-act="who-submit"]').onclick = submit;
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+  } else if (q.mode === 'color') {
+    mountColor(node, q, state.session.meta.difficulty, (hex) => { state.session.answers[index] = hex; showNext(node); });
   } else if (q.mode === 'speed') {
     body.innerHTML = `
       <p class="q-prompt">${esc(t('speed.prompt'))}</p>
@@ -182,6 +186,21 @@ export function answerWho(typed, node) {
 }
 
 
+// 作答後亮出「下一題／看成績」；換題走整頁重繪。
+function showNext(node) {
+  const last = state.session.index === state.session.quiz.count - 1;
+  const next = node.querySelector('[data-act="next"]');
+  next.textContent = last ? t('quiz.finish') : t('quiz.next');
+  next.hidden = false;
+  next.onclick = () => {
+    if (last) { go('#/result'); return; }
+    state.session.index++;
+    state.session.locked = false;
+    rerender();
+  };
+  next.focus();
+}
+
 export function answer(choice, node) {
   if (state.session.locked) return;
   state.session.locked = true;
@@ -205,15 +224,5 @@ export function answer(choice, node) {
   }
   fb.classList.add(right ? 'feedback--good' : 'feedback--bad');
 
-  const last = state.session.index === state.session.quiz.count - 1;
-  const next = node.querySelector('[data-act="next"]');
-  next.textContent = last ? t('quiz.finish') : t('quiz.next');
-  next.hidden = false;
-  next.onclick = () => {
-    if (last) { go('#/result'); return; }
-    state.session.index++;
-    state.session.locked = false;
-    rerender();
-  };
-  next.focus();
+  showNext(node);
 }
